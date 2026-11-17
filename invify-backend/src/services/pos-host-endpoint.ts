@@ -73,6 +73,7 @@ export function resolvePosHosts(routingConfig: any): PosHostResolution {
   let nibssPort =
     pickHostPort(nibssHost) || (hostCodeOf(primaryHost) === 'nibss' ? pickHostPort(primaryHost) : null);
 
+  // NIBSS production defaults apply only when NIBSS is selected — never to rexconnect/other hosts.
   if (nibssSelected) {
     if (!nibssIp) nibssIp = DEFAULT_NIBSS_IP;
     if (nibssPort == null) nibssPort = DEFAULT_NIBSS_PORT;

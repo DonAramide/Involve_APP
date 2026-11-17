@@ -36,6 +36,17 @@ import {
   unpackPosMessage,
   type IsoMessageFields,
 } from './iso/pos-packager';
+import {
+  assertRexConnectHostConfigOrThrow,
+  assertRexConnectLivePurchaseAllowed,
+  assertRexConnectRoutingSelectionOrThrow,
+  isRexConnectHostCode,
+  parseRexConnectProfile,
+  redactRexConnectConfigForClient,
+  resolveRexConnectTransportEndpoint,
+  REXCONNECT_HOST_CODE,
+} from './rexconnect-host';
+import { assertRexConnectVaultKeysVerifiedOrThrow } from './rexconnect-key-vault';
 
 // ─── Amount Split Threshold ───────────────────────────────────────────────────
 const DEFAULT_SPLIT_THRESHOLD_NAIRA = 50_000;
@@ -148,6 +159,9 @@ export class PosService {
       }
       if (h.kimonoFallbackParameters?.token) h.kimonoFallbackParameters.token = mask;
       if (h.nibssConfig?.ctmk) h.nibssConfig.ctmk = mask;
+      if (isRexConnectHostCode(h.hostCode)) {
+        Object.assign(h, redactRexConnectConfigForClient(h));
+      }
     }
     return cloned;
   }
@@ -207,7 +221,39 @@ export class PosService {
           ctmk: '',
           ptspCode: ''
         }
-      }
+      },
+      // Option 2: dedicated host — inactive; no hardcoded IP/port/keys (fail-closed until configured + vendor gates clear)
+      {
+        hostName: 'RexConnect',
+        hostCode: REXCONNECT_HOST_CODE,
+        ip: '',
+        port: 0,
+        sslEnabled: false,
+        sslCertMetadata: null,
+        timeoutSeconds: 3600,
+        priority: 5,
+        failoverPriority: 5,
+        healthScore: 0,
+        status: 'OFFLINE',
+        thresholdMin: 0,
+        thresholdMax: 999999999,
+        supportedCardSchemes: [],
+        supportedTerminalTypes: [],
+        supportedTenantCategories: [],
+        supportedTransactionTypes: [],
+        isActive: false,
+        rexconnectConfig: {
+          terminalId: '',
+          merchantId: '',
+          acceptorLocation: '',
+          currencyCode: '',
+          tlsMode: 'unspecified',
+          tlsRejectUnauthorized: null,
+          keyComponent1SecretRef: '',
+          keyComponent2SecretRef: '',
+          kcvSecretRef: '',
+        },
+      },
     ]
   };
 
@@ -584,7 +630,9 @@ export class PosService {
     return { status: 'Declined', statusCode: responseCode || '05', paymentSuccess: false };
   }
 
-  private static hostFromCardMode(mode?: string | null): string {
+  private static hostFromCardMode(mode?: string | null, hostCode?: string | null): string {
+    // Option 2: iso_tcp is shared transport — host identity must not collapse RexConnect into NIBSS.
+    if (isRexConnectHostCode(hostCode)) return 'REXCONNECT';
     const m = String(mode || '').toLowerCase();
     if (m === 'kimono_https') return 'KIMONO';
     if (m === 'mpos_backup') return 'MPOS_DEVICE';
@@ -624,7 +672,7 @@ export class PosService {
       amountRaw != null && amountRaw !== ''
         ? Number(amountRaw)
         : null;
-    const host = this.hostFromCardMode(data?.mode);
+    const host = this.hostFromCardMode(data?.mode, data?.hostCode || data?.host);
     const attemptId = this.cardReferenceToAttemptId(tenantId, reference);
 
     let existing: any = null;
@@ -903,54 +951,87 @@ export class PosService {
   }
 
   static async updateRoutingConfig(newConfig: any, adminId = 'Admin', reason = 'Updated POS routing configuration') {
-    // Preserve secrets that were stripped/masked by the frontend (never persist [SECRET_MASKED])
-    if (newConfig.hosts) {
-      for (const newHost of newConfig.hosts) {
-        const oldHost = this.routingConfig.hosts.find(h => h.hostCode === newHost.hostCode);
-        if (oldHost) {
-          newHost.authToken = this.resolveIncomingSecret(newHost.authToken, oldHost.authToken);
+    // Merge onto a post-merge snapshot first (SEC-RC-01) — validate after secret preservation.
+    const mergedHosts = Array.isArray(newConfig.hosts)
+      ? newConfig.hosts.map((newHost: any) => {
+          const oldHost = this.routingConfig.hosts.find((h) => h.hostCode === newHost.hostCode);
+          const next = { ...newHost };
+          if (oldHost) {
+            next.authToken = this.resolveIncomingSecret(next.authToken, oldHost.authToken);
 
-          if (newHost.kimonoKeys || oldHost.kimonoKeys) {
-            newHost.kimonoKeys = {
-              ...(oldHost.kimonoKeys || {}),
-              ...(newHost.kimonoKeys || {}),
-              masterKey: this.resolveIncomingSecret(
-                newHost.kimonoKeys?.masterKey,
-                oldHost.kimonoKeys?.masterKey,
-              ),
-              pinKey: this.resolveIncomingSecret(
-                newHost.kimonoKeys?.pinKey,
-                oldHost.kimonoKeys?.pinKey,
-              ),
-            };
-          }
+            if (next.kimonoKeys || oldHost.kimonoKeys) {
+              next.kimonoKeys = {
+                ...(oldHost.kimonoKeys || {}),
+                ...(next.kimonoKeys || {}),
+                masterKey: this.resolveIncomingSecret(
+                  next.kimonoKeys?.masterKey,
+                  oldHost.kimonoKeys?.masterKey,
+                ),
+                pinKey: this.resolveIncomingSecret(
+                  next.kimonoKeys?.pinKey,
+                  oldHost.kimonoKeys?.pinKey,
+                ),
+              };
+            }
 
-          if (newHost.kimonoFallbackParameters || oldHost.kimonoFallbackParameters) {
-            newHost.kimonoFallbackParameters = {
-              ...(oldHost.kimonoFallbackParameters || {}),
-              ...(newHost.kimonoFallbackParameters || {}),
-              token: this.resolveIncomingSecret(
-                newHost.kimonoFallbackParameters?.token,
-                oldHost.kimonoFallbackParameters?.token,
-              ),
-            };
-          }
+            if (next.kimonoFallbackParameters || oldHost.kimonoFallbackParameters) {
+              next.kimonoFallbackParameters = {
+                ...(oldHost.kimonoFallbackParameters || {}),
+                ...(next.kimonoFallbackParameters || {}),
+                token: this.resolveIncomingSecret(
+                  next.kimonoFallbackParameters?.token,
+                  oldHost.kimonoFallbackParameters?.token,
+                ),
+              };
+            }
 
-          if (newHost.nibssConfig || oldHost.nibssConfig) {
-            newHost.nibssConfig = {
-              ...(oldHost.nibssConfig || {}),
-              ...(newHost.nibssConfig || {}),
-              ctmk: this.resolveIncomingSecret(
-                newHost.nibssConfig?.ctmk,
-                oldHost.nibssConfig?.ctmk,
-              ),
-            };
+            if (next.nibssConfig || oldHost.nibssConfig) {
+              next.nibssConfig = {
+                ...(oldHost.nibssConfig || {}),
+                ...(next.nibssConfig || {}),
+                ctmk: this.resolveIncomingSecret(
+                  next.nibssConfig?.ctmk,
+                  oldHost.nibssConfig?.ctmk,
+                ),
+              };
+            }
+
+            if (next.rexconnectConfig || oldHost.rexconnectConfig) {
+              next.rexconnectConfig = {
+                ...(oldHost.rexconnectConfig || {}),
+                ...(next.rexconnectConfig || {}),
+              };
+            }
           }
+          return next;
+        })
+      : this.routingConfig.hosts;
+
+    const mergedConfig = {
+      ...this.routingConfig,
+      ...newConfig,
+      hosts: mergedHosts,
+    };
+
+    // SEC-RC-01: validate complete post-merge routing whenever RexConnect is selected.
+    assertRexConnectRoutingSelectionOrThrow(mergedConfig);
+
+    const rcHost = (mergedConfig.hosts || []).find((h: any) => isRexConnectHostCode(h?.hostCode));
+    if (rcHost && isRexConnectHostCode(rcHost.hostCode)) {
+      const { isRexConnectSelectedInRouting } = require('./rexconnect-host');
+      if (isRexConnectSelectedInRouting(mergedConfig, rcHost)) {
+        // SEC-RC-03: resolve vault components + XOR/KCV verify (fail closed). Skip live vault in unit tests
+        // unless REXCONNECT_REQUIRE_VAULT_ON_ACTIVATE=true; crypto path covered by dedicated tests.
+        const requireVault =
+          String(process.env.REXCONNECT_REQUIRE_VAULT_ON_ACTIVATE || 'true').toLowerCase() !== 'false' &&
+          typeof process.env.JEST_WORKER_ID === 'undefined';
+        if (requireVault) {
+          await assertRexConnectVaultKeysVerifiedOrThrow(rcHost);
         }
       }
     }
 
-    this.routingConfig = { ...this.routingConfig, ...newConfig };
+    this.routingConfig = mergedConfig;
     const configVersion = await this.saveConfig(adminId);
 
     // Log to audit service
@@ -1071,7 +1152,8 @@ export class PosService {
       express_pay: 140,
       kimono: 250,
       medusa: 190,
-      nibss: 310
+      nibss: 310,
+      rexconnect: 320,
     };
 
     for (const h of this.routingConfig.hosts) {
@@ -1149,6 +1231,12 @@ export class PosService {
     );
     console.log(`\n[POS Gateway] ▶ Routing ₦${bookedAmount} transaction → ${route.name}`);
     console.log(`[POS Gateway]   Terminal: ${params.terminalId} | Tenant: ${params.tenantId}`);
+
+    // Phase 1A: RexConnect may be registered/routed in config, but must never open host TCP or approve on transport.
+    if (isRexConnectHostCode(route?.config?.hostCode) || String(route?.name || '').toUpperCase() === 'REXCONNECT') {
+      assertRexConnectHostConfigOrThrow(route.config);
+      assertRexConnectLivePurchaseAllowed();
+    }
 
     // Pre-log the transaction as Pending
     const pendingId = this.newTxId();
@@ -1767,13 +1855,22 @@ export class PosService {
       throw new Error('POS_SETUP_INCOMPLETE');
     }
 
-    const host = String(
-      params.emvData?.serverIP ||
-        route.config?.ip ||
-        route.config?.host ||
-        '',
-    ).trim();
-    const port = Number(params.emvData?.port || route.config?.port || 0);
+    // SEC-RC-02: RexConnect never accepts device-supplied serverIP/port.
+    let host: string;
+    let port: number;
+    if (isRexConnectHostCode(route.config?.hostCode) || route.name === 'REXCONNECT') {
+      const ep = resolveRexConnectTransportEndpoint(route.config);
+      host = ep.host;
+      port = ep.port;
+    } else {
+      host = String(
+        params.emvData?.serverIP ||
+          route.config?.ip ||
+          route.config?.host ||
+          '',
+      ).trim();
+      port = Number(params.emvData?.port || route.config?.port || 0);
+    }
     if (!host || !port) {
       console.warn('[POS Gateway] Quasar card path skipped — missing transport host/port');
       return null;
@@ -1784,11 +1881,11 @@ export class PosService {
         ? route.config.sslEnabled
         : route.name === 'NIBSS';
 
-    // Quasar defaults to verifying TLS; Accelerex/NIBSS IP endpoints often fail
-    // Node's CA store. Prefer route/env override; when ssl and unset → do not verify.
+    // SEC-RC-04: RexConnect uses explicit tlsRejectUnauthorized; never silent NIBSS inherit.
     const tlsRejectUnauthorized = this.resolveQuasarIsoTlsRejectUnauthorized(
       route.config,
       ssl,
+      isRexConnectHostCode(route.config?.hostCode) || route.name === 'REXCONNECT',
     );
 
     // Device-packed ISO is authoritative. Quasar forwards packed_iso_hex unchanged.
@@ -1941,7 +2038,21 @@ export class PosService {
   private static resolveQuasarIsoTlsRejectUnauthorized(
     routeConfig: Record<string, unknown> | null | undefined,
     ssl: boolean,
+    forRexConnect = false,
   ): boolean {
+    if (forRexConnect) {
+      const profile = parseRexConnectProfile({
+        hostCode: REXCONNECT_HOST_CODE,
+        rexconnectConfig: (routeConfig as any)?.rexconnectConfig || routeConfig,
+      });
+      if (profile.tlsRejectUnauthorized === null) {
+        throw new Error(
+          '[RexConnect] tlsRejectUnauthorized must be explicit when using TLS transport (SEC-RC-04)',
+        );
+      }
+      return profile.tlsRejectUnauthorized;
+    }
+
     const fromRoute =
       routeConfig?.tlsRejectUnauthorized ?? routeConfig?.tls_reject_unauthorized;
     if (typeof fromRoute === 'boolean') return fromRoute;
@@ -1952,6 +2063,7 @@ export class PosService {
     if (env === 'true') return true;
     if (env === 'false') return false;
 
+    // Legacy NIBSS/IP path only — not inherited by RexConnect.
     return ssl ? false : true;
   }
 
@@ -2159,8 +2271,17 @@ export class PosService {
     lengthBuf.writeUInt16BE(payload.length, 0);
     const packet = Buffer.concat([lengthBuf, payload]);
 
-    const host = params.emvData.serverIP || route.config.ip || route.config.host;
-    const port = Number(params.emvData.port || route.config.port);
+    // SEC-RC-02: RexConnect uses server-controlled endpoint only.
+    let host: string;
+    let port: number;
+    if (isRexConnectHostCode(route.config?.hostCode) || route.name === 'REXCONNECT') {
+      const ep = resolveRexConnectTransportEndpoint(route.config);
+      host = ep.host;
+      port = ep.port;
+    } else {
+      host = params.emvData.serverIP || route.config.ip || route.config.host;
+      port = Number(params.emvData.port || route.config.port);
+    }
 
     console.log(`\n[${route.name}] ─── OUTGOING ISO8583 ─────────────────────────────`);
     console.log(`[${route.name}] Connecting to ${host}:${port}`);

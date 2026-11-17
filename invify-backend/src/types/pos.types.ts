@@ -118,9 +118,20 @@ export interface SslCertMetadata {
   fingerprint: string;
 }
 
+/** POS Switch host identity — Option 2 adds dedicated `rexconnect` (never reuse `nibss`). */
+export type PosHostCode = 'medusa' | 'nibss' | 'kimono' | 'express_pay' | 'rexconnect';
+
+export const POS_HOST_CODES: readonly PosHostCode[] = [
+  'express_pay',
+  'kimono',
+  'medusa',
+  'nibss',
+  'rexconnect',
+] as const;
+
 export interface PosHostConfig {
   hostName: string;
-  hostCode: 'medusa' | 'nibss' | 'kimono' | 'express_pay';
+  hostCode: PosHostCode;
   ip: string;
   port: number;
   sslEnabled: boolean;
@@ -138,7 +149,7 @@ export interface PosHostConfig {
   supportedTransactionTypes: string[];
   isActive: boolean;
   
-  // Host-specific details (ExpressPay / Kimono / NIBSS / Medusa)
+  // Host-specific details (ExpressPay / Kimono / NIBSS / Medusa / RexConnect)
   baseUrl?: string;
   authToken?: string;
   merchantCode?: string;
@@ -168,12 +179,28 @@ export interface PosHostConfig {
     ctmk: string;
     ptspCode: string;
   };
+  /**
+   * Dedicated RexConnect profile (Option 2). Secret refs only — never plaintext key components.
+   * tlsMode must be explicit (`plain_tcp` | `tls`); `unspecified` fails closed.
+   */
+  rexconnectConfig?: {
+    terminalId: string;
+    merchantId: string;
+    acceptorLocation: string;
+    currencyCode: string;
+    tlsMode: 'unspecified' | 'plain_tcp' | 'tls';
+    /** Required when tlsMode=tls — explicit Quasar cert verify policy (SEC-RC-04). */
+    tlsRejectUnauthorized?: boolean | null;
+    keyComponent1SecretRef: string;
+    keyComponent2SecretRef: string;
+    kcvSecretRef: string;
+  };
 }
 
 export interface ThresholdRule {
   minAmount: number;
   maxAmount: number;
-  preferredHost: 'medusa' | 'nibss' | 'kimono' | 'express_pay';
+  preferredHost: PosHostCode;
 }
 
 export interface TenantRoutingProfile {
@@ -183,15 +210,15 @@ export interface TenantRoutingProfile {
   processOnDevice?: boolean;
   webhookUrl?: string;
   category: string; // Retail, School, Hospitality, etc.
-  preferredHosts: Array<'medusa' | 'nibss' | 'kimono' | 'express_pay'>;
-  fallbackHosts: Array<'medusa' | 'nibss' | 'kimono' | 'express_pay'>;
-  amountThresholds?: Array<{ min: number; max: number; host: 'medusa' | 'nibss' | 'kimono' | 'express_pay' }>;
-  transactionTypeRules?: Array<{ txType: string; host: 'medusa' | 'nibss' | 'kimono' | 'express_pay' }>;
+  preferredHosts: PosHostCode[];
+  fallbackHosts: PosHostCode[];
+  amountThresholds?: Array<{ min: number; max: number; host: PosHostCode }>;
+  transactionTypeRules?: Array<{ txType: string; host: PosHostCode }>;
 }
 
 export interface PosRoutingConfig {
-  activeHost: 'medusa' | 'nibss' | 'kimono' | 'express_pay';
-  failoverOrder: Array<'medusa' | 'nibss' | 'kimono' | 'express_pay'>;
+  activeHost: PosHostCode;
+  failoverOrder: PosHostCode[];
   splitThresholdNaira: number;
   thresholdRulesMatrix: ThresholdRule[];
   tenantRoutingProfiles: TenantRoutingProfile[];
@@ -212,7 +239,7 @@ export interface PosTransactionResult {
   rawHex?: string;                  // Only for Medusa/NIBSS TCP route
   isoFields?: Record<string, any>;  // Decoded ISO8583 field map (Medusa/NIBSS routes)
   kimonoResponse?: any;             // Full JSON from Cpoint for Kimono route
-  host: 'MEDUSA' | 'NIBSS' | 'KIMONO' | 'EXPRESS_PAY';
+  host: 'MEDUSA' | 'NIBSS' | 'KIMONO' | 'EXPRESS_PAY' | 'REXCONNECT';
 }
 
 // Shape of each EMV field sent by the mPOS device

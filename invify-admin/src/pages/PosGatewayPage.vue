@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <q-page class="q-pa-md text-main dark-page bg-dark-main">
 
     <!-- ── Header & Switch Health ─────────────────────────────────── -->
@@ -769,6 +769,60 @@
               />
               <q-input v-model="editingHost.nibssConfig.ptspCode" filled label="PTSP Code (e.g. GA)" :dark="prefs.isDarkMode" />
             </template>
+
+            <template v-if="editingHost.hostCode === 'rexconnect'">
+              <q-separator color="purple-10" />
+              <div class="text-caption text-secondary text-weight-bold">REXCONNECT SPECIFICS</div>
+              <q-banner dense class="bg-orange-1 text-orange-10 q-mb-sm" rounded>
+                TLS mode must be explicit. Secret fields are vault references only — never paste key material here.
+                Live host purchase remains blocked until vendor TLS/ISO gates clear.
+              </q-banner>
+              <q-select
+                v-model="editingHost.rexconnectConfig.tlsMode"
+                :options="['unspecified', 'plain_tcp', 'tls']"
+                filled
+                label="TLS mode (required)"
+                :dark="prefs.isDarkMode"
+                hint="Do not infer from port. unspecified fails closed."
+              />
+              <q-select
+                v-if="editingHost.rexconnectConfig.tlsMode === 'tls'"
+                v-model="editingHost.rexconnectConfig.tlsRejectUnauthorized"
+                :options="[
+                  { label: 'Verify certificates (true)', value: true },
+                  { label: 'Do not verify (false) — explicit only', value: false },
+                ]"
+                emit-value
+                map-options
+                filled
+                label="TLS certificate verification"
+                :dark="prefs.isDarkMode"
+                hint="Required when TLS. No silent NIBSS inherit."
+              />
+              <q-input v-model="editingHost.rexconnectConfig.terminalId" filled label="Terminal ID" :dark="prefs.isDarkMode" />
+              <q-input v-model="editingHost.rexconnectConfig.merchantId" filled label="Merchant / Card acceptor ID" :dark="prefs.isDarkMode" />
+              <q-input v-model="editingHost.rexconnectConfig.acceptorLocation" filled label="Acceptor location" :dark="prefs.isDarkMode" />
+              <q-input v-model="editingHost.rexconnectConfig.currencyCode" filled label="Currency code" :dark="prefs.isDarkMode" />
+              <q-input
+                v-model="editingHost.rexconnectConfig.keyComponent1SecretRef"
+                filled
+                label="Key component 1 secret ref"
+                :dark="prefs.isDarkMode"
+                hint="Vault credential key name (not the secret value)"
+              />
+              <q-input
+                v-model="editingHost.rexconnectConfig.keyComponent2SecretRef"
+                filled
+                label="Key component 2 secret ref"
+                :dark="prefs.isDarkMode"
+              />
+              <q-input
+                v-model="editingHost.rexconnectConfig.kcvSecretRef"
+                filled
+                label="KCV secret ref"
+                :dark="prefs.isDarkMode"
+              />
+            </template>
           </div>
         </q-card-section>
 
@@ -788,7 +842,7 @@
         <q-card-section class="q-pa-md q-gutter-md">
           <q-input v-model.number="matrixRuleForm.minAmount" type="number" filled label="Min Amount (NGN)" :prefix="currentCurrency.symbol" :dark="prefs.isDarkMode" />
           <q-input v-model.number="matrixRuleForm.maxAmount" type="number" filled label="Max Amount (NGN)" :prefix="currentCurrency.symbol" :dark="prefs.isDarkMode" />
-          <q-select v-model="matrixRuleForm.preferredHost" :options="['express_pay', 'kimono', 'medusa', 'nibss']" filled label="Preferred Switch Host" :dark="prefs.isDarkMode" />
+          <q-select v-model="matrixRuleForm.preferredHost" :options="['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']" filled label="Preferred Switch Host" :dark="prefs.isDarkMode" />
         </q-card-section>
         <q-card-actions align="right" class="bg-subpanel">
           <q-btn flat label="Cancel" color="grey-5" v-close-popup :dark="prefs.isDarkMode" />
@@ -830,9 +884,9 @@
 
           <q-input v-else v-model="profileForm.targetValue" filled :label="profileForm.scopeType + ' ID'" :dark="prefs.isDarkMode" />
 
-          <q-select v-model="profileForm.preferredHosts" multiple use-chips :options="['express_pay', 'kimono', 'medusa', 'nibss']" filled label="Preferred Hosts List" :dark="prefs.isDarkMode" />
+          <q-select v-model="profileForm.preferredHosts" multiple use-chips :options="['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']" filled label="Preferred Hosts List" :dark="prefs.isDarkMode" />
 
-          <q-select v-model="profileForm.fallbackHosts" multiple use-chips :options="['express_pay', 'kimono', 'medusa', 'nibss']" filled label="Fallback Hosts List" :dark="prefs.isDarkMode" />
+          <q-select v-model="profileForm.fallbackHosts" multiple use-chips :options="['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']" filled label="Fallback Hosts List" :dark="prefs.isDarkMode" />
 
           <q-separator :dark="prefs.isDarkMode" />
 
@@ -851,7 +905,7 @@
                 <q-input v-model.number="rule.max" type="number" dense filled label="Max" :dark="prefs.isDarkMode" />
               </div>
               <div class="col-4">
-                <q-select v-model="rule.host" dense filled :options="['express_pay', 'kimono', 'medusa', 'nibss']" label="Host" :dark="prefs.isDarkMode" />
+                <q-select v-model="rule.host" dense filled :options="['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']" label="Host" :dark="prefs.isDarkMode" />
               </div>
               <div class="col-2">
                 <q-btn flat round dense icon="delete" color="red-4" size="sm" @click="profileForm.amountThresholds.splice(idx, 1)" />
@@ -871,7 +925,7 @@
                 <q-select v-model="rule.txType" dense filled :options="['PURCHASE', 'CASH_OUT', 'REFUND', 'REVERSAL']" label="Tx Type" :dark="prefs.isDarkMode" />
               </div>
               <div class="col-5">
-                <q-select v-model="rule.host" dense filled :options="['express_pay', 'kimono', 'medusa', 'nibss']" label="Host" :dark="prefs.isDarkMode" />
+                <q-select v-model="rule.host" dense filled :options="['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']" label="Host" :dark="prefs.isDarkMode" />
               </div>
               <div class="col-2">
                 <q-btn flat round dense icon="delete" color="red-4" size="sm" @click="profileForm.transactionTypeRules.splice(idx, 1)" />
@@ -1206,7 +1260,8 @@ const simData = ref({
     express_pay: { status: 'ONLINE', healthScore: 95 },
     kimono: { status: 'ONLINE', healthScore: 99 },
     medusa: { status: 'ONLINE', healthScore: 92 },
-    nibss: { status: 'OFFLINE', healthScore: 0 }
+    nibss: { status: 'OFFLINE', healthScore: 0 },
+    rexconnect: { status: 'OFFLINE', healthScore: 0 }
   }
 })
 const simResult = ref(null)
@@ -1232,7 +1287,7 @@ const fStatus    = ref('All')
 
 const config = ref({
   activeHost: 'express_pay',
-  failoverOrder: ['express_pay', 'kimono', 'medusa', 'nibss'],
+  failoverOrder: ['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect'],
   splitThresholdNaira: 50000,
   thresholdRulesMatrix: [],
   tenantRoutingProfiles: [],
@@ -1244,7 +1299,8 @@ const hostDefs = [
   { key: 'express_pay', label: 'Express Pay',   proto: 'ISO8583 · TCP Socket',         icon: 'payments',                 color: 'green-4',  glowColor: '#4ade80' },
   { key: 'kimono',      label: 'Cpoint-Kimono', proto: 'HTTPS REST · Interswitch',    icon: 'cloud',                    color: 'purple-4', glowColor: '#a78bfa' },
   { key: 'medusa',      label: 'Medusa',        proto: 'ISO8583 · TCP Socket',         icon: 'settings_input_component', color: 'cyan-4',   glowColor: '#22d3ee' },
-  { key: 'nibss',       label: 'NIBSS',         proto: 'ISO8583 · TCP Socket',         icon: 'account_balance',          color: 'amber-4',  glowColor: '#fbbf24' }
+  { key: 'nibss',       label: 'NIBSS',         proto: 'ISO8583 · TCP Socket',         icon: 'account_balance',          color: 'amber-4',  glowColor: '#fbbf24' },
+  { key: 'rexconnect',  label: 'RexConnect',    proto: 'ISO8583 · TCP Socket',         icon: 'hub',                      color: 'teal-4',   glowColor: '#2dd4bf' }
 ]
 
 const toggleOnlineStatus = async (code) => {
@@ -1454,7 +1510,7 @@ const darkChartBase = {
 }
 
 const latencySeries = computed(() => {
-  const codes = ['express_pay', 'kimono', 'medusa', 'nibss']
+  const codes = ['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']
   return [{
     name: 'Avg Latency (ms)',
     data: codes.map(c => metrics.value.hostAvgLatency?.[c] || 0)
@@ -1471,7 +1527,7 @@ const latencyChartOpts = computed(() => ({
 }))
 
 const failoverSeries = computed(() => {
-  const codes = ['express_pay', 'kimono', 'medusa', 'nibss']
+  const codes = ['express_pay', 'kimono', 'medusa', 'nibss', 'rexconnect']
   return codes.map(c => metrics.value.hostFailoverCount?.[c] || 0)
 })
 
@@ -1707,6 +1763,28 @@ const openHostDrawer = (code) => {
       }
       if (!editingHost.value.timeoutSeconds) editingHost.value.timeoutSeconds = 3600
       if (typeof editingHost.value.sslEnabled !== 'boolean') editingHost.value.sslEnabled = true
+    }
+    if (editingHost.value.hostCode === 'rexconnect') {
+      if (!editingHost.value.rexconnectConfig) {
+        editingHost.value.rexconnectConfig = {
+          terminalId: '',
+          merchantId: '',
+          acceptorLocation: '',
+          currencyCode: '',
+          tlsMode: 'unspecified',
+          tlsRejectUnauthorized: null,
+          keyComponent1SecretRef: '',
+          keyComponent2SecretRef: '',
+          kcvSecretRef: '',
+        }
+      }
+      if (!editingHost.value.rexconnectConfig.tlsMode) {
+        editingHost.value.rexconnectConfig.tlsMode = 'unspecified'
+      }
+      if (typeof editingHost.value.rexconnectConfig.tlsRejectUnauthorized === 'undefined') {
+        editingHost.value.rexconnectConfig.tlsRejectUnauthorized = null
+      }
+      // Never invent IP/port defaults for RexConnect (BLK-RC-TLS / no hardcoded host).
     }
     showHostDrawer.value = true
   }
