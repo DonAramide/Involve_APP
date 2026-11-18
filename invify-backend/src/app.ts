@@ -583,6 +583,7 @@ app.post('/api/agent/resolve-suspension', AgentController.resolveSuspension);
 import { BankHmoDistributionController } from './modules/health-insurance/controllers/bank-hmo-distribution.controller';
 app.get('/api/agent/dashboard', authenticate, AgentController.getDashboard);
 app.get('/api/agent/branding', authenticate, AgentController.getBranding);
+app.get('/api/agent/finance-analytics', authenticate, AgentController.getFinanceAnalytics);
 app.get('/api/agent/hmo-distribution/catalogue', authenticate, BankHmoDistributionController.catalogue);
 app.get('/api/agent/hmo-distribution/catalogue/:providerId', authenticate, BankHmoDistributionController.provider);
 app.get('/api/agent/hmo-distribution/facilities', authenticate, BankHmoDistributionController.facilities);

@@ -31,6 +31,94 @@ export function isAgentPayoutExecutionEnabled(): boolean {
   }
 }
 
+export type FinanceAnalyticsRange = '7d' | '30d' | '90d' | '12m' | 'custom';
+
+export type FinanceRangeWindow = {
+  range: FinanceAnalyticsRange;
+  from: string;
+  to: string;
+};
+
+export function resolveFinanceAnalyticsRange(
+  rangeRaw?: string | null,
+  fromRaw?: string | null,
+  toRaw?: string | null,
+  now: Date = new Date(),
+): FinanceRangeWindow {
+  const allowed: FinanceAnalyticsRange[] = ['7d', '30d', '90d', '12m', 'custom'];
+  const range = allowed.includes(String(rangeRaw || '') as FinanceAnalyticsRange)
+    ? (String(rangeRaw) as FinanceAnalyticsRange)
+    : '30d';
+  const end = toRaw ? new Date(toRaw) : now;
+  const safeEnd = Number.isNaN(end.getTime()) ? now : end;
+  const start = new Date(safeEnd);
+  if (range === '7d') start.setUTCDate(start.getUTCDate() - 7);
+  else if (range === '90d') start.setUTCDate(start.getUTCDate() - 90);
+  else if (range === '12m') start.setUTCMonth(start.getUTCMonth() - 12);
+  else if (range === 'custom' && fromRaw) {
+    const custom = new Date(fromRaw);
+    if (!Number.isNaN(custom.getTime())) {
+      return { range, from: custom.toISOString(), to: safeEnd.toISOString() };
+    }
+    start.setUTCDate(start.getUTCDate() - 30);
+  } else {
+    start.setUTCDate(start.getUTCDate() - 30);
+  }
+  return { range, from: start.toISOString(), to: safeEnd.toISOString() };
+}
+
+export function filterFinanceActivityRows<T extends Record<string, unknown>>(
+  rows: T[],
+  opts: { search?: string | null; status?: string | null; from?: string | null; to?: string | null } = {},
+): T[] {
+  const search = String(opts.search || '').trim().toLowerCase();
+  const status = String(opts.status || '').trim().toUpperCase();
+  const fromMs = opts.from ? Date.parse(opts.from) : NaN;
+  const toMs = opts.to ? Date.parse(opts.to) : NaN;
+  return rows.filter((row) => {
+    if (status && status !== 'ALL') {
+      const rowStatus = String(row.status || row.approval_status || row.fee_status || '').toUpperCase();
+      if (rowStatus !== status) return false;
+    }
+    const dateRaw = String(row.date || row.request_date || row.created_at || '');
+    const ts = Date.parse(dateRaw);
+    if (!Number.isNaN(fromMs) && (Number.isNaN(ts) || ts < fromMs)) return false;
+    if (!Number.isNaN(toMs) && (Number.isNaN(ts) || ts > toMs)) return false;
+    if (!search) return true;
+    const hay = [
+      row.reference,
+      row.assessment_id,
+      row.transaction_reference,
+      row.institution,
+      row.institution_name,
+      row.tenant_id,
+      row.bank_account,
+      row.status,
+      row.fee_status,
+      row.approval_status,
+      row.settlement_status,
+    ]
+      .map((v) => String(v || '').toLowerCase())
+      .join(' ');
+    return hay.includes(search);
+  });
+}
+
+export function paginateFinanceRows<T>(rows: T[], pageRaw?: number | string | null, pageSizeRaw?: number | string | null) {
+  const pageSize = Math.min(100, Math.max(1, Number(pageSizeRaw || 10) || 10));
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(pages, Math.max(1, Number(pageRaw || 1) || 1));
+  const start = (page - 1) * pageSize;
+  return {
+    page,
+    page_size: pageSize,
+    total,
+    pages,
+    rows: rows.slice(start, start + pageSize),
+  };
+}
+
 export function filterAssessmentsByOwnedTenants<T extends { tenant_id: string }>(
   rows: T[],
   ownedTenantIds: Iterable<string>,

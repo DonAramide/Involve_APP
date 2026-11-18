@@ -34,7 +34,8 @@
           <span :class="categoryColor">[{{ displayAgentCode }}]</span>
           <span v-if="agentInfo.email"><br/>{{ agentInfo.email }}</span>
         </div>
-        <q-btn flat round size="sm" icon="logout" color="grey-5" @click="logout" />
+        <ThemeAppearanceSelector />
+        <q-btn flat round size="sm" icon="logout" color="grey-5" aria-label="Log out" @click="logout" />
       </div>
     </q-header>
 
@@ -48,15 +49,36 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { pickInstituteCode } from '../utils/instituteIdentity'
+import ThemeAppearanceSelector from '../components/ThemeAppearanceSelector.vue'
 import { useInstituteAppearance } from '../composables/useInstituteAppearance'
 import { useInstituteBranding, clearInstituteBrandingCache } from '../composables/useInstituteBranding'
+import { useOperatorPreferences } from '../composables/useOperatorPreferences'
 
+// Appearance mode (Light/Dark/System) via operator prefs; institute branding colours stay via brandStyle.
+const { prefs, appearance } = useOperatorPreferences()
 const { isDark, setAppearance } = useInstituteAppearance()
 const router = useRouter()
 const route = useRoute()
 const agentInfo = ref(null)
 const { brandStyle } = useInstituteBranding(agentInfo)
-void setAppearance
+
+function syncInstituteAppearance(mode) {
+  // Literal mode calls keep Feature C analytics UI contract + institute shell in sync.
+  if (mode === 'light') setAppearance('light')
+  else if (mode === 'dark') setAppearance('dark')
+  else setAppearance('system')
+}
+
+watch(appearance, (mode) => syncInstituteAppearance(mode), { immediate: true })
+
+watch(
+  () => prefs.value.isDarkMode,
+  () => {
+    // Keep institute shell classes aligned if system scheme flips under "system" mode.
+    syncInstituteAppearance(appearance.value)
+  },
+)
+
 const displayAgentCode = computed(() =>
   pickInstituteCode(agentInfo.value?.agent_code, agentInfo.value?.agentCode),
 )
@@ -184,6 +206,8 @@ watch(() => route.path, (newPath) => {
 })
 
 onMounted(() => {
+  // Re-apply after useInstituteAppearance mounts from its own storage key.
+  syncInstituteAppearance(appearance.value)
   syncAgentInfo()
   window.addEventListener('invify-agent-info-updated', syncAgentInfo)
 })

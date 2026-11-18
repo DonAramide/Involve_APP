@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <q-page class="q-pa-md bg-main text-main font-inter column op-gap-16" style="height: calc(100vh - 50px); overflow-y: auto;">
     
     <!-- Header -->
@@ -505,110 +505,12 @@
       </q-tab-panel>
 
       <!-- FINANCE TAB -->
-      <q-tab-panel name="finance" class="q-pa-none column op-gap-16">
-        <div class="bg-panel-darker border-muted rounded-borders q-pa-sm text-caption text-amber-4">
-          Fee orchestration is in SHADOW mode. The Institute share of each transaction fee is assessed as a pending payable, not withdrawable cash. Payouts are disabled.
-        </div>
-        <div class="row op-gap-16 shrink-0">
-          <div class="col-xs-12 col-sm bg-panel border-muted rounded-borders q-pa-md">
-            <div class="text-caption text-muted">Assessed Institute share</div>
-            <div class="text-h5 text-weight-bold text-amber-4">{{ formatKobo(payload.feeOrchestration?.assessed_kobo) }}</div>
-          </div>
-          <div class="col-xs-12 col-sm bg-panel border-muted rounded-borders q-pa-md">
-            <div class="text-caption text-muted">Pending Payable</div>
-            <div class="text-h5 text-weight-bold">{{ formatKobo(payload.feeOrchestration?.pending_payable_kobo) }}</div>
-          </div>
-          <div class="col-xs-12 col-sm bg-panel border-muted rounded-borders q-pa-md">
-            <div class="text-caption text-muted">Not Yet Available</div>
-            <div class="text-h5 text-weight-bold text-grey-5">{{ formatKobo(payload.feeOrchestration?.available_kobo) }}</div>
-          </div>
-        </div>
-        <!-- Balance Summaries & Link to Full Module -->
-        <div class="row op-gap-16 shrink-0">
-          <div class="col bg-panel border-muted rounded-borders q-pa-md row justify-between items-center">
-            <div>
-              <div class="text-caption text-muted">Legacy Wallet Available</div>
-              <div class="text-h4 text-weight-bold text-green-4">{{ formatMoney(payload.wallet?.summary?.availableBalance) }}</div>
-            </div>
-            <q-icon name="account_balance_wallet" size="lg" color="green-4" />
-          </div>
-
-          <div class="col bg-panel border-muted rounded-borders q-pa-md row justify-between items-center">
-            <div>
-              <div class="text-caption text-muted">Pending Earnings</div>
-              <div class="text-h4 text-weight-bold text-amber-4">{{ formatMoney(payload.wallet?.summary?.pendingBalance) }}</div>
-            </div>
-            <q-icon name="pending_actions" size="lg" color="amber-4" />
-          </div>
-
-          <div class="col bg-panel border-muted rounded-borders q-pa-md column justify-center items-center op-gap-8">
-            <div class="text-caption text-muted">Wallet Center</div>
-            <q-btn color="amber-4" text-color="black" icon="open_in_new" label="Open Wallet Center" class="full-width" no-caps @click="$router.push('/institute/wallet')" />
-            <q-btn v-if="identity.institutionType === 'HMO'" outline color="teal-3" icon="health_and_safety" label="HMO Earnings" class="full-width" no-caps @click="$router.push('/institute/finance/hmo-earnings')" />
-            <q-btn v-if="identity.institutionType === 'HMO'" outline color="teal-3" icon="outbox" label="Withdrawals" class="full-width" no-caps @click="$router.push('/institute/finance/withdrawals')" />
-            <q-btn v-if="identity.institutionType === 'HMO'" outline color="grey-4" icon="account_balance" label="Bank Accounts" class="full-width" no-caps @click="$router.push('/institute/settings/bank-accounts')" />
-          </div>
-        </div>
-
-        <!-- Recent Commissions & Recent Withdrawals -->
-        <div class="row op-gap-16 shrink-0">
-          <!-- Recent Commissions -->
-          <div class="col bg-panel border-muted rounded-borders column overflow-hidden" style="max-height: 300px;">
-            <div class="bg-panel-darker q-px-sm q-py-xs border-bottom row items-center shrink-0">
-              <span class="text-weight-bold text-caption text-muted">RECENT INSTITUTE FEE SHARES</span>
-            </div>
-            <div v-if="!payload.wallet?.recentCommissions?.length && !payload.feeOrchestration?.recent?.length" class="flex flex-center col text-muted text-caption q-pa-md">No Institute fee shares recorded yet. Shares appear after tenants transact.</div>
-            <div v-else class="col overflow-auto custom-scrollbar">
-              <table class="enterprise-table full-width text-left" style="border-collapse: collapse;">
-                <thead class="bg-panel-darker text-muted text-metric-mono sticky-header" style="font-size: 10px;">
-                  <tr>
-                    <th class="q-pa-sm">Date</th>
-                    <th class="q-pa-sm">Tenant</th>
-                    <th class="q-pa-sm">Type</th>
-                    <th class="q-pa-sm">Fee</th>
-                    <th class="q-pa-sm">Institute Share</th>
-                    <th class="q-pa-sm">Status</th>
-                    <th class="q-pa-sm">Mode</th>
-                  </tr>
-                </thead>
-                <tbody class="text-caption" style="font-size: 12px;">
-                  <tr v-for="c in (payload.feeOrchestration?.recent || payload.wallet?.recentCommissions || [])" :key="c.assessment_id || c.id" class="border-bottom-light hover-row">
-                    <td class="q-pa-sm text-muted">{{ c.date ? new Date(c.date).toLocaleDateString() : '—' }}</td>
-                    <td class="q-pa-sm text-metric-mono">{{ c.tenant_id || '—' }}</td>
-                    <td class="q-pa-sm">{{ c.transaction_type || c.type || 'AGENT_FEE' }}</td>
-                    <td class="q-pa-sm">{{ c.fee_amount_kobo != null ? formatKobo(c.fee_amount_kobo) : '—' }}</td>
-                    <td class="q-pa-sm text-weight-bold text-green-4">{{ c.agent_share_kobo != null ? formatKobo(c.agent_share_kobo) : formatMoney(c.amount) }}</td>
-                    <td class="q-pa-sm">
-                      <q-badge color="amber-9" text-color="amber-3">{{ c.status || 'PENDING' }}</q-badge>
-                    </td>
-                    <td class="q-pa-sm">{{ c.mode || 'SHADOW' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Recent Withdrawals -->
-          <div class="col bg-panel border-muted rounded-borders column overflow-hidden" style="max-height: 300px;">
-            <div class="bg-panel-darker q-px-sm q-py-xs border-bottom row items-center shrink-0">
-              <span class="text-weight-bold text-caption text-muted">RECENT WITHDRAWALS</span>
-            </div>
-            <div v-if="!payload.wallet?.recentWithdrawals?.length" class="flex flex-center col text-muted text-caption q-pa-md">No recent withdrawals.</div>
-            <div v-else class="col overflow-auto custom-scrollbar">
-              <table class="enterprise-table full-width text-left" style="border-collapse: collapse;">
-                <tbody class="text-caption" style="font-size: 12px;">
-                  <tr v-for="w in (payload.wallet?.recentWithdrawals || [])" :key="w.id" class="border-bottom-light hover-row">
-                    <td class="q-pa-sm text-muted">{{ new Date(w.created_at).toLocaleDateString() }}</td>
-                    <td class="q-pa-sm text-weight-bold text-red-4">-{{ formatMoney(w.amount) }}</td>
-                    <td class="q-pa-sm text-right">
-                      <q-badge :color="w.status === 'COMPLETED' ? 'green-9' : 'amber-9'">{{ w.status }}</q-badge>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+      <q-tab-panel name="finance" class="q-pa-none column">
+        <HmoFinanceAnalyticsPanel
+          :payload="payload"
+          :identity="identity"
+          :auth-headers="agentAuthHeaders()"
+        />
       </q-tab-panel>
 
       <!-- ANALYTICS TAB -->
@@ -771,6 +673,7 @@ import AgentKYCUploadModal from './components/AgentKYCUploadModal.vue'
 import HmoInstitutionPortalView from './components/HmoInstitutionPortalView.vue'
 import HmoProductCatalogueView from './components/HmoProductCatalogueView.vue'
 import HmoTenantMetricsDrawer from './components/HmoTenantMetricsDrawer.vue'
+import HmoFinanceAnalyticsPanel from './components/HmoFinanceAnalyticsPanel.vue'
 import { resolveInstituteQuickAction } from './instituteQuickActions'
 import { pickInstituteCode } from '../../utils/instituteIdentity'
 

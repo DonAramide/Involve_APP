@@ -19,6 +19,7 @@ export function createHmoPortalRouter(): Router {
 
   // 1. Overview & KPIs
   hmoRouter.get('/overview', requireHmoInstitution('hmo.dashboard.view'), HmoPortalController.getOverview);
+  hmoRouter.get('/kpi-details', requireHmoInstitution('hmo.dashboard.view'), HmoPortalController.getKpiDetail);
 
   // 2. Organization Profile & License Verification
   hmoRouter.get('/profile', requireHmoInstitution('hmo.dashboard.view'), HmoPortalController.getProfile);

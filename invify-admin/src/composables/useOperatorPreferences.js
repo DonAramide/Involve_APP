@@ -1,27 +1,63 @@
 // invify-admin/src/composables/useOperatorPreferences.js
-import { ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { logoutAuthenticatedSession } from '../auth/session'
 import api from '../api'
 
 const STORAGE_KEY = 'invify_enterprise_operator_prefs'
+export const APPEARANCE_MODES = Object.freeze(['light', 'dark', 'system'])
+
+function systemPrefersDark() {
+  if (typeof window === 'undefined' || !window.matchMedia) return true
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
+function normalizeAppearance(raw, fallbackIsDarkMode = true) {
+  const value = String(raw || '').trim().toLowerCase()
+  if (APPEARANCE_MODES.includes(value)) return value
+  // Backward compatible: older prefs only stored isDarkMode boolean.
+  if (typeof fallbackIsDarkMode === 'boolean') {
+    return fallbackIsDarkMode ? 'dark' : 'light'
+  }
+  return 'dark'
+}
+
+function resolveIsDarkMode(appearance) {
+  if (appearance === 'light') return false
+  if (appearance === 'dark') return true
+  return systemPrefersDark()
+}
+
+/**
+ * Apply theme classes + Quasar dark plugin as early as possible (also used by index.html boot script).
+ */
+export function applyDocumentTheme(isDark) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  const body = document.body
+  root.setAttribute('data-theme', isDark ? 'dark' : 'light')
+  root.style.colorScheme = isDark ? 'dark' : 'light'
+  if (!body) return
+  if (isDark) {
+    body.classList.add('theme-dark')
+    body.classList.remove('theme-light')
+  } else {
+    body.classList.add('theme-light')
+    body.classList.remove('theme-dark')
+  }
+}
 
 /**
  * Stateful operator persistence logic preserving operational preferences, sidebar layout states,
  * and contextual session routing history across repeated workflow visits.
- * 
- * FINAL REFINEMENT #1: Architected to support asynchronous backend synchronization to ensure
- * multi-workstation, multi-browser, and cross-device continuity for enterprise operators.
- * 
- * FINAL REFINEMENT #2: Supports global active Tenant Context isolation state variables.
  */
-// Load preferences from local persistence layer as Phase 1 fallback cache
 const loadStoredPrefs = () => {
   const defaults = {
     activeWorkspace: 'fleet',
-    activeTenantScope: 'global', // Multi-tenant isolation boundary identifier ('global' | 'tenant-xyz')
+    activeTenantScope: 'global',
     sidebarCollapsed: false,
     sidebarWidth: 230,
-    isDarkMode: true, // Default to dark mode as requested
+    appearance: 'dark', // Default for users with no saved preference
+    isDarkMode: true,
     pinnedViews: ['/fleet/overview', '/governance/compliance', '/observability/streams'],
     recentHistory: [],
     workspaceOrder: [],
@@ -39,9 +75,14 @@ const loadStoredPrefs = () => {
   }
 
   const rawWidth = Number(parsed.sidebarWidth)
+  const appearance = normalizeAppearance(parsed.appearance, parsed.isDarkMode ?? defaults.isDarkMode)
+  const isDarkMode = resolveIsDarkMode(appearance)
+
   const merged = {
     ...defaults,
     ...parsed,
+    appearance,
+    isDarkMode,
     activeTenantScope: parsed.activeTenantScope || 'global',
     sidebarWidth: Number.isFinite(rawWidth) ? Math.min(420, Math.max(180, rawWidth)) : defaults.sidebarWidth,
     pinnedViews: Array.isArray(parsed.pinnedViews) ? parsed.pinnedViews : defaults.pinnedViews,
@@ -49,12 +90,9 @@ const loadStoredPrefs = () => {
     workspaceOrder: Array.isArray(parsed.workspaceOrder) ? parsed.workspaceOrder : defaults.workspaceOrder
   }
 
-  // FINAL REFINEMENT #6: Authoritative Session Restoration Rules
-  // Prevent unauthenticated or unverified multi-factor sessions from loading sensitive operational historical paths.
-  // Cosmetic details (isDarkMode, sidebarCollapsed) remain active globally to ensure guest comfort.
   const hasToken = localStorage.getItem('invify_token')
   const isMfaCleared = localStorage.getItem('mfa_status_verified') !== 'false'
-  
+
   if (!hasToken || !isMfaCleared) {
     merged.pinnedViews = defaults.pinnedViews
     merged.recentHistory = defaults.recentHistory
@@ -63,11 +101,23 @@ const loadStoredPrefs = () => {
   return merged
 }
 
-// Global Singletons sharing state seamlessly across all callers and multi-layout page transitions
 const prefs = ref(loadStoredPrefs())
 const isSyncingBackend = ref(false)
+const systemSchemeDark = ref(systemPrefersDark())
 
-// Serialize changes locally
+// Keep derived boolean in sync for existing call sites (`prefs.isDarkMode`).
+watch(
+  [() => prefs.value.appearance, systemSchemeDark],
+  () => {
+    const next = resolveIsDarkMode(prefs.value.appearance)
+    if (prefs.value.isDarkMode !== next) {
+      prefs.value.isDarkMode = next
+    }
+    applyDocumentTheme(next)
+  },
+  { immediate: true },
+)
+
 const savePreferencesLocally = () => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs.value))
@@ -76,14 +126,9 @@ const savePreferencesLocally = () => {
   }
 }
 
-/**
- * Placeholder interface enabling future continuous background state updates against remote operator profile schemas.
- * Prevents local data drift when an operator accesses workflows across multiple independent clusters.
- */
 const syncPreferencesToBackend = async () => {
   isSyncingBackend.value = true
   try {
-    // In production: await axios.post('/api/v1/operators/profile/sync', prefs.value)
     prefs.value.lastSyncedAt = new Date().toISOString()
     savePreferencesLocally()
   } catch (err) {
@@ -93,14 +138,10 @@ const syncPreferencesToBackend = async () => {
   }
 }
 
-/**
- * Pull active profile matrices directly from cloud layers upon authenticated session boot cycles.
- */
 const fetchPreferencesFromBackend = async () => {
   isSyncingBackend.value = true
   try {
-    // In production: const { data } = await axios.get('/api/v1/operators/profile')
-    // Merge remote schemas safely over local cache
+    // Placeholder for remote profile merge.
   } catch (err) {
     // Graceful degradation back to local copy
   } finally {
@@ -108,19 +149,58 @@ const fetchPreferencesFromBackend = async () => {
   }
 }
 
-// Watcher orchestrating batched local serialization alongside throttled upstream profile diff syncing
 let syncTimeout = null
 watch(() => prefs.value, () => {
   savePreferencesLocally()
-  
-  // Throttle remote syncing calls to prevent excessive backend hits
   if (syncTimeout) clearTimeout(syncTimeout)
   syncTimeout = setTimeout(() => {
     syncPreferencesToBackend()
   }, 5000)
 }, { deep: true })
 
+let mediaQuery = null
+let mediaListener = null
+
+function bindSystemSchemeListener() {
+  if (typeof window === 'undefined' || !window.matchMedia) return
+  mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  mediaListener = (event) => {
+    systemSchemeDark.value = Boolean(event.matches)
+  }
+  if (mediaQuery.addEventListener) {
+    mediaQuery.addEventListener('change', mediaListener)
+  } else if (mediaQuery.addListener) {
+    mediaQuery.addListener(mediaListener)
+  }
+}
+
+function unbindSystemSchemeListener() {
+  if (!mediaQuery || !mediaListener) return
+  if (mediaQuery.removeEventListener) {
+    mediaQuery.removeEventListener('change', mediaListener)
+  } else if (mediaQuery.removeListener) {
+    mediaQuery.removeListener(mediaListener)
+  }
+  mediaQuery = null
+  mediaListener = null
+}
+
+// Bind once at module load for SPA lifetime (layouts mount/unmount freely).
+if (typeof window !== 'undefined') {
+  bindSystemSchemeListener()
+}
+
 export function useOperatorPreferences() {
+  const appearance = computed(() => prefs.value.appearance || 'dark')
+  const isDarkMode = computed(() => Boolean(prefs.value.isDarkMode))
+
+  const setAppearance = (mode) => {
+    const next = normalizeAppearance(mode, prefs.value.isDarkMode)
+    prefs.value.appearance = next
+    prefs.value.isDarkMode = resolveIsDarkMode(next)
+    applyDocumentTheme(prefs.value.isDarkMode)
+  }
+
   const setActiveWorkspace = (workspaceId) => {
     prefs.value.activeWorkspace = workspaceId
   }
@@ -152,7 +232,6 @@ export function useOperatorPreferences() {
     return prefs.value.pinnedViews.includes(path)
   }
 
-  // Record visited operational routes
   const pushHistory = (routeObj) => {
     if (!routeObj || !routeObj.path) return
     if (routeObj.path.includes('catchAll')) return
@@ -183,20 +262,53 @@ export function useOperatorPreferences() {
     await logoutAuthenticatedSession(api, { redirect: true })
   }
 
+  // Legacy binary toggle cycles Dark ↔ Light (keeps System reachable via selector).
+  const toggleTheme = () => {
+    setAppearance(prefs.value.isDarkMode ? 'light' : 'dark')
+  }
+
+  onMounted(() => {
+    systemSchemeDark.value = systemPrefersDark()
+    applyDocumentTheme(prefs.value.isDarkMode)
+  })
+
+  onUnmounted(() => {
+    // Listener stays global for SPA; no-op unbind here to avoid races across layouts.
+  })
+
   return {
     prefs,
+    appearance,
+    isDarkMode,
     isSyncingBackend,
+    APPEARANCE_MODES,
+    setAppearance,
     setActiveWorkspace,
     setTenantScope,
     toggleSidebarCollapse,
     setSidebarWidth,
-    toggleTheme: () => { prefs.value.isDarkMode = !prefs.value.isDarkMode },
+    toggleTheme,
     togglePinView,
     isViewPinned,
     pushHistory,
     clearHistory,
     setWorkspaceOrder,
     executeLogout,
-    fetchPreferencesFromBackend
+    fetchPreferencesFromBackend,
+    applyDocumentTheme,
+    // Test helpers
+    _normalizeAppearance: normalizeAppearance,
+    _resolveIsDarkMode: resolveIsDarkMode,
+    _systemPrefersDark: systemPrefersDark,
   }
+}
+
+export const __themeTestUtils = {
+  STORAGE_KEY,
+  APPEARANCE_MODES,
+  normalizeAppearance,
+  resolveIsDarkMode,
+  systemPrefersDark,
+  applyDocumentTheme,
+  loadStoredPrefs,
 }

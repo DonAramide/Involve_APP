@@ -1,4 +1,4 @@
-// invify-backend/src/modules/health-insurance/services/hmo-portal.service.ts
+﻿// invify-backend/src/modules/health-insurance/services/hmo-portal.service.ts
 import { supabaseAdmin } from '../../../db/supabase';
 import {
   ResolvedInstitutionContext,
@@ -2286,6 +2286,509 @@ export class HmoPortalService {
       recentImportAudit: importJobs,
     };
   }
+
+  /**
+   * Read-only KPI detail lists for interactive dashboard cards.
+   * Uses the same filters/status definitions as getDashboardOverview aggregates.
+   * Never trusts client institution/provider IDs — always scopes via ctx.hmoProviderId.
+   */
+  async getKpiDetail(
+    ctx: ResolvedInstitutionContext,
+    query: {
+      kpiKey: string;
+      page?: number;
+      pageSize?: number;
+      search?: string;
+    }
+  ) {
+    const kpiKey = String(query.kpiKey || '').trim();
+    const page = Math.max(1, Number(query.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 25));
+    const search = String(query.search || '').trim().toLowerCase();
+
+    const meta = KPI_DETAIL_META[kpiKey];
+    if (!meta) {
+      throw new Error(`Unsupported KPI key: ${kpiKey}`);
+    }
+
+    const rows = await this.buildKpiDetailRows(ctx, kpiKey);
+    const filtered = search
+      ? rows.filter((row) => JSON.stringify(row).toLowerCase().includes(search))
+      : rows;
+    const total = filtered.length;
+    const start = (page - 1) * pageSize;
+    const pageRows = filtered.slice(start, start + pageSize);
+
+    return {
+      kpiKey,
+      label: meta.label,
+      description: meta.description,
+      moduleTab: meta.moduleTab,
+      total,
+      page,
+      pageSize,
+      columns: meta.columns,
+      rows: pageRows,
+      dataSource: meta.dataSource,
+      notes: meta.notes || null,
+    };
+  }
+
+  private async buildKpiDetailRows(ctx: ResolvedInstitutionContext, kpiKey: string): Promise<any[]> {
+    const providerId = ctx.hmoProviderId!;
+    const PENDING_ENROLMENT = ['enrolment_pending', 'awaiting_verification', 'awaiting_insurer_activation'];
+    const SUSPENDED_EXPIRED = ['suspended', 'expired', 'cancelled', 'rejected'];
+    const PENDING_BATCH = [
+      'draft',
+      'validating',
+      'ready_for_export',
+      'exported',
+      'submitted_to_hmo',
+      'awaiting_hmo_response',
+      'partially_processed',
+    ];
+
+    switch (kpiKey) {
+      case 'totalRegisteredMembers': {
+        const enrolments = (await this.listEnrollments(ctx)) as any[];
+        const byMember = new Map<string, any>();
+        for (const e of enrolments) {
+          const mid = String(e.memberId || e.member_id || '');
+          if (!mid || byMember.has(mid)) continue;
+          byMember.set(mid, {
+            memberId: mid,
+            fullName: e.member?.fullName || e.memberFullName || '—',
+            memberCategory: e.memberCategory || e.member?.category || '—',
+            linkedInstitution: e.schoolName || e.tenantName || '—',
+            enrollmentDate: e.createdAt || e.periodStart || null,
+            membershipStatus: e.status || '—',
+            contactEmail: e.member?.parentEmail || e.member?.email || null,
+            contactPhone: e.member?.parentPhone || e.member?.phone || null,
+            enrolmentId: e.id,
+            enrolmentReference: e.enrolmentReference || null,
+          });
+        }
+        return Array.from(byMember.values());
+      }
+      case 'activeCoveredMembers': {
+        const enrolments = await this.listEnrollments(ctx, { status: 'active' });
+        return enrolments.map((e: any) => ({
+          memberId: e.memberId,
+          fullName: e.member?.fullName || '—',
+          plan: e.planName || e.planCode || '—',
+          coverageStart: e.periodStart || e.policy?.start_date || null,
+          coverageExpiry: e.periodEnd || e.policy?.end_date || null,
+          linkedInstitution: e.schoolName || '—',
+          coverageStatus: e.status,
+          enrolmentId: e.id,
+          enrolmentReference: e.enrolmentReference || null,
+        }));
+      }
+      case 'pendingEnrollmentConfirmations': {
+        const enrolments = await this.listEnrollments(ctx);
+        return enrolments
+          .filter((e: any) => PENDING_ENROLMENT.includes(String(e.status)))
+          .map((e: any) => ({
+            enrolmentReference: e.enrolmentReference || e.id,
+            memberName: e.member?.fullName || '—',
+            institution: e.schoolName || '—',
+            submissionDate: e.createdAt || null,
+            confirmationStatus: e.status,
+            pendingAction: 'Review enrollment',
+            assignedReviewer: e.assignedReviewer || null,
+            enrolmentId: e.id,
+          }));
+      }
+      case 'suspendedOrExpiredMemberships': {
+        const enrolments = await this.listEnrollments(ctx);
+        return enrolments
+          .filter((e: any) => SUSPENDED_EXPIRED.includes(String(e.status)))
+          .map((e: any) => ({
+            memberId: e.memberId,
+            memberName: e.member?.fullName || '—',
+            institution: e.schoolName || '—',
+            membershipStatus: e.status,
+            statusDate: e.updatedAt || e.periodEnd || e.createdAt || null,
+            reason: e.rejectionReason || e.statusReason || e.status,
+            availableAction: 'Open enrollment record',
+            enrolmentId: e.id,
+            enrolmentReference: e.enrolmentReference || null,
+          }));
+      }
+      case 'participatingSchools': {
+        const schools = await this.listSchoolNetwork(ctx);
+        return schools.map((s: any) => ({
+          institutionName: s.schoolName,
+          institutionCode: s.tenantId,
+          institutionCategory: s.tenantType,
+          registrationStatus: s.onboardingStatus,
+          enrolledMembers: s.enrolledMembers,
+          activePlans: Array.isArray(s.allowedPlanIds) ? s.allowedPlanIds.length : 0,
+          onboardingDate: s.createdAt || null,
+          tenantId: s.tenantId,
+        }));
+      }
+      case 'registeredHospitals': {
+        const facilities = await this.listFacilities(ctx);
+        return facilities
+          .filter((f: any) => f.is_active !== false)
+          .map((f: any) => ({
+            providerName: f.name,
+            providerId: f.id,
+            providerCategory: f.facility_type || f.type || 'facility',
+            location: [f.city, f.state].filter(Boolean).join(', ') || f.address || '—',
+            verificationStatus: f.verification_status || (f.is_active === false ? 'inactive' : 'active'),
+            networkStatus: f.is_active === false ? 'inactive' : 'in_network',
+            linkedHmoPlans: f.plan_ids || f.allowed_plan_ids || [],
+            externalRef: f.external_ref || null,
+          }));
+      }
+      case 'pendingEnrollmentBatches': {
+        const batches = await this.listBatches(ctx);
+        return batches
+          .filter((b: any) => PENDING_BATCH.includes(String(b.status)))
+          .map((b: any) => ({
+            batchReference: b.batch_reference || b.id,
+            uploadedFilename: b.source_filename || b.export_filename || null,
+            institution: b.tenant_id || ctx.institutionName || '—',
+            uploadDate: b.created_at || null,
+            totalRows: Number(b.total_rows || 0),
+            processedRows: Number(b.processed_rows || 0),
+            pendingRows: Math.max(
+              0,
+              Number(b.total_rows || 0) - Number(b.processed_rows || 0) - Number(b.rejected_rows || 0),
+            ),
+            batchStatus: b.status,
+            batchId: b.id,
+          }));
+      }
+      case 'failedOrRejectedRows': {
+        const rows: any[] = [];
+        try {
+          const { data: items } = await supabaseAdmin
+            .from('hw_enrolment_batch_items')
+            .select('*')
+            .eq('provider_id', providerId)
+            .or('validation_status.eq.invalid,reconciliation_status.eq.rejected')
+            .order('updated_at', { ascending: false })
+            .limit(2000);
+          for (const item of items || []) {
+            rows.push({
+              batchReference: item.batch_id,
+              rowNumber: item.row_number,
+              memberReference: item.enrolment_reference || item.member_id || null,
+              memberName: item.member_full_name || null,
+              failureReason:
+                (Array.isArray(item.validation_errors) && item.validation_errors.join('; ')) ||
+                item.rejection_reason ||
+                item.validation_status ||
+                item.reconciliation_status,
+              processingDate: item.updated_at || item.created_at || null,
+              resolutionStatus: item.reconciliation_status || item.validation_status,
+              source: 'batch_item',
+            });
+          }
+        } catch {
+          /* table may be unavailable in some envs */
+        }
+        const enrolments = (await this.listEnrollments(ctx)) as any[];
+        for (const e of enrolments.filter((x: any) => String(x.status) === 'rejected')) {
+          rows.push({
+            batchReference: null,
+            rowNumber: null,
+            memberReference: e.enrolmentReference || e.id,
+            memberName: e.member?.fullName || null,
+            failureReason: e.rejectionReason || e.statusReason || 'Enrollment rejected',
+            processingDate: e.updatedAt || e.createdAt || null,
+            resolutionStatus: e.status,
+            source: 'enrolment',
+            enrolmentId: e.id,
+          });
+        }
+        return rows;
+      }
+      case 'pendingPreAuthorizations': {
+        const records = await this.listClaimsAndPreAuths(ctx, { recordType: 'pre_authorisation' });
+        return records
+          .filter((r: any) => ['submitted', 'pending'].includes(String(r.status)))
+          .map((r: any) => ({
+            preAuthReference: r.external_ref || r.id,
+            member: r.member_name || r.member_id || '—',
+            provider: r.facility_name || r.provider_name || '—',
+            requestedService: r.service_description || r.diagnosis || '—',
+            requestDate: r.status_date || r.created_at || null,
+            amount: r.requested_amount_minor != null ? Number(r.requested_amount_minor) / 100 : null,
+            reviewStatus: r.status,
+            recordId: r.id,
+          }));
+      }
+      case 'pendingClaims': {
+        const records = await this.listClaimsAndPreAuths(ctx, { recordType: 'claim' });
+        return records
+          .filter((r: any) => ['submitted', 'pending'].includes(String(r.status)))
+          .map((r: any) => ({
+            claimReference: r.external_ref || r.id,
+            member: r.member_name || r.member_id || '—',
+            provider: r.facility_name || r.provider_name || '—',
+            serviceDate: r.service_date || r.status_date || null,
+            submittedAmount:
+              r.requested_amount_minor != null ? Number(r.requested_amount_minor) / 100 : null,
+            submissionDate: r.created_at || r.status_date || null,
+            claimStatus: r.status,
+            recordId: r.id,
+          }));
+      }
+      case 'approvedClaimsAwaitingSettlement': {
+        const records = await this.listClaimsAndPreAuths(ctx, { recordType: 'claim', status: 'approved' });
+        return records.map((r: any) => ({
+          claimReference: r.external_ref || r.id,
+          member: r.member_name || r.member_id || '—',
+          provider: r.facility_name || r.provider_name || '—',
+          approvedAmount:
+            r.authorised_amount_minor != null
+              ? Number(r.authorised_amount_minor) / 100
+              : r.requested_amount_minor != null
+                ? Number(r.requested_amount_minor) / 100
+                : null,
+          approvalDate: r.status_date || r.updated_at || null,
+          settlementStatus: r.status,
+          settlementReference: r.settlement_reference || null,
+          recordId: r.id,
+          note: 'Uses claim status=approved (not finance settlement ledger).',
+        }));
+      }
+      case 'overdueOperationalTasks': {
+        const nowMs = Date.now();
+        let tasks: any[] = [];
+        try {
+          const { data } = await supabaseAdmin
+            .from('hw_hmo_tasks')
+            .select('*')
+            .eq('provider_id', providerId)
+            .eq('status', 'OPEN')
+            .order('due_at', { ascending: true });
+          tasks = data || [];
+        } catch {
+          tasks = [];
+        }
+        return tasks
+          .filter((t: any) => t.due_at && new Date(t.due_at).getTime() < nowMs)
+          .map((t: any) => {
+            const dueMs = new Date(t.due_at).getTime();
+            const daysOverdue = Math.max(0, Math.floor((nowMs - dueMs) / (24 * 60 * 60 * 1000)));
+            return {
+              taskReference: t.id,
+              taskTitle: t.title || t.task_type || 'Operational task',
+              owner: t.assignee_role || t.owner || t.department || '—',
+              assignedDate: t.created_at || null,
+              dueDate: t.due_at,
+              daysOverdue,
+              priority: t.priority || 'normal',
+              status: t.status,
+              taskType: t.task_type || null,
+            };
+          });
+      }
+      default:
+        return [];
+    }
+  }
 }
+
+const KPI_DETAIL_META: Record<
+  string,
+  {
+    label: string;
+    description: string;
+    moduleTab: string;
+    dataSource: string;
+    notes?: string;
+    columns: Array<{ name: string; label: string; field: string; align?: string }>;
+  }
+> = {
+  totalRegisteredMembers: {
+    label: 'Total Registered Members',
+    description: 'Unique members with enrolments under this HMO provider.',
+    moduleTab: 'enrollments',
+    dataSource: 'hw_enrolments + hw_members (distinct member_id)',
+    columns: [
+      { name: 'memberId', label: 'Member ID', field: 'memberId' },
+      { name: 'fullName', label: 'Full name', field: 'fullName' },
+      { name: 'memberCategory', label: 'Category', field: 'memberCategory' },
+      { name: 'linkedInstitution', label: 'School / Employer', field: 'linkedInstitution' },
+      { name: 'enrollmentDate', label: 'Enrollment date', field: 'enrollmentDate' },
+      { name: 'membershipStatus', label: 'Status', field: 'membershipStatus' },
+      { name: 'contactEmail', label: 'Contact', field: 'contactEmail' },
+    ],
+  },
+  activeCoveredMembers: {
+    label: 'Active Covered Members',
+    description: 'Enrolments currently in active coverage status.',
+    moduleTab: 'enrollments',
+    dataSource: 'hw_enrolments status=active',
+    columns: [
+      { name: 'memberId', label: 'Member ID', field: 'memberId' },
+      { name: 'fullName', label: 'Full name', field: 'fullName' },
+      { name: 'plan', label: 'Plan', field: 'plan' },
+      { name: 'coverageStart', label: 'Coverage start', field: 'coverageStart' },
+      { name: 'coverageExpiry', label: 'Coverage expiry', field: 'coverageExpiry' },
+      { name: 'linkedInstitution', label: 'Institution', field: 'linkedInstitution' },
+      { name: 'coverageStatus', label: 'Status', field: 'coverageStatus' },
+    ],
+  },
+  pendingEnrollmentConfirmations: {
+    label: 'Pending Enrollment Confirmations',
+    description: 'Enrolments awaiting verification or insurer activation.',
+    moduleTab: 'enrollments',
+    dataSource: 'hw_enrolments pending statuses',
+    columns: [
+      { name: 'enrolmentReference', label: 'Reference', field: 'enrolmentReference' },
+      { name: 'memberName', label: 'Member', field: 'memberName' },
+      { name: 'institution', label: 'Institution', field: 'institution' },
+      { name: 'submissionDate', label: 'Submitted', field: 'submissionDate' },
+      { name: 'confirmationStatus', label: 'Status', field: 'confirmationStatus' },
+      { name: 'pendingAction', label: 'Pending action', field: 'pendingAction' },
+    ],
+  },
+  suspendedOrExpiredMemberships: {
+    label: 'Suspended / Expired Memberships',
+    description: 'Enrolments in suspended, expired, cancelled, or rejected status (same as KPI aggregate).',
+    moduleTab: 'enrollments',
+    dataSource: 'hw_enrolments suspended|expired|cancelled|rejected',
+    notes: 'Aggregate includes cancelled and rejected to match dashboard KPI definition.',
+    columns: [
+      { name: 'memberId', label: 'Member ID', field: 'memberId' },
+      { name: 'memberName', label: 'Member', field: 'memberName' },
+      { name: 'institution', label: 'Institution', field: 'institution' },
+      { name: 'membershipStatus', label: 'Status', field: 'membershipStatus' },
+      { name: 'statusDate', label: 'Status date', field: 'statusDate' },
+      { name: 'reason', label: 'Reason', field: 'reason' },
+      { name: 'availableAction', label: 'Action', field: 'availableAction' },
+    ],
+  },
+  participatingSchools: {
+    label: 'Participating Schools & Employers',
+    description: 'Tenants linked to this HMO network.',
+    moduleTab: 'schools',
+    dataSource: 'hw_hmo_school_links + participating tenants',
+    columns: [
+      { name: 'institutionName', label: 'Institution', field: 'institutionName' },
+      { name: 'institutionCode', label: 'Code', field: 'institutionCode' },
+      { name: 'institutionCategory', label: 'Category', field: 'institutionCategory' },
+      { name: 'registrationStatus', label: 'Status', field: 'registrationStatus' },
+      { name: 'enrolledMembers', label: 'Members', field: 'enrolledMembers' },
+      { name: 'activePlans', label: 'Plans', field: 'activePlans' },
+      { name: 'onboardingDate', label: 'Onboarded', field: 'onboardingDate' },
+    ],
+  },
+  registeredHospitals: {
+    label: 'Registered Hospitals & Providers',
+    description: 'Active facilities in the HMO provider network.',
+    moduleTab: 'providers',
+    dataSource: 'hw_facilities is_active!=false',
+    columns: [
+      { name: 'providerName', label: 'Provider', field: 'providerName' },
+      { name: 'providerId', label: 'Provider ID', field: 'providerId' },
+      { name: 'providerCategory', label: 'Category', field: 'providerCategory' },
+      { name: 'location', label: 'Location', field: 'location' },
+      { name: 'verificationStatus', label: 'Verification', field: 'verificationStatus' },
+      { name: 'networkStatus', label: 'Network', field: 'networkStatus' },
+    ],
+  },
+  pendingEnrollmentBatches: {
+    label: 'Pending Enrollment Batches',
+    description: 'Batches not yet reconciled/completed.',
+    moduleTab: 'excel_centre',
+    dataSource: 'hw_enrolment_batches pending statuses',
+    columns: [
+      { name: 'batchReference', label: 'Batch', field: 'batchReference' },
+      { name: 'uploadedFilename', label: 'File', field: 'uploadedFilename' },
+      { name: 'institution', label: 'Institution', field: 'institution' },
+      { name: 'uploadDate', label: 'Uploaded', field: 'uploadDate' },
+      { name: 'totalRows', label: 'Total rows', field: 'totalRows' },
+      { name: 'processedRows', label: 'Processed', field: 'processedRows' },
+      { name: 'pendingRows', label: 'Pending', field: 'pendingRows' },
+      { name: 'batchStatus', label: 'Status', field: 'batchStatus' },
+    ],
+  },
+  failedOrRejectedRows: {
+    label: 'Failed / Rejected Enrollment Rows',
+    description: 'Invalid/rejected batch items plus rejected enrolments (matches KPI sum).',
+    moduleTab: 'excel_centre',
+    dataSource: 'hw_enrolment_batch_items + rejected hw_enrolments',
+    columns: [
+      { name: 'batchReference', label: 'Batch', field: 'batchReference' },
+      { name: 'rowNumber', label: 'Row', field: 'rowNumber' },
+      { name: 'memberReference', label: 'Member ref', field: 'memberReference' },
+      { name: 'memberName', label: 'Member', field: 'memberName' },
+      { name: 'failureReason', label: 'Reason', field: 'failureReason' },
+      { name: 'processingDate', label: 'Processed', field: 'processingDate' },
+      { name: 'resolutionStatus', label: 'Resolution', field: 'resolutionStatus' },
+    ],
+  },
+  pendingPreAuthorizations: {
+    label: 'Pending Pre-Authorizations',
+    description: 'Pre-authorisation records in submitted/pending status.',
+    moduleTab: 'claims',
+    dataSource: 'hw_claim_status_records record_type=pre_authorisation',
+    columns: [
+      { name: 'preAuthReference', label: 'Reference', field: 'preAuthReference' },
+      { name: 'member', label: 'Member', field: 'member' },
+      { name: 'provider', label: 'Provider', field: 'provider' },
+      { name: 'requestedService', label: 'Service', field: 'requestedService' },
+      { name: 'requestDate', label: 'Requested', field: 'requestDate' },
+      { name: 'amount', label: 'Amount', field: 'amount' },
+      { name: 'reviewStatus', label: 'Status', field: 'reviewStatus' },
+    ],
+  },
+  pendingClaims: {
+    label: 'Pending Claims',
+    description: 'Claim records in submitted/pending status.',
+    moduleTab: 'claims',
+    dataSource: 'hw_claim_status_records record_type=claim',
+    columns: [
+      { name: 'claimReference', label: 'Claim', field: 'claimReference' },
+      { name: 'member', label: 'Member', field: 'member' },
+      { name: 'provider', label: 'Provider', field: 'provider' },
+      { name: 'serviceDate', label: 'Service date', field: 'serviceDate' },
+      { name: 'submittedAmount', label: 'Amount', field: 'submittedAmount' },
+      { name: 'submissionDate', label: 'Submitted', field: 'submissionDate' },
+      { name: 'claimStatus', label: 'Status', field: 'claimStatus' },
+    ],
+  },
+  approvedClaimsAwaitingSettlement: {
+    label: 'Approved Claims Awaiting Settlement',
+    description: 'Claims with status=approved (not settled). Aligns with dashboard KPI.',
+    moduleTab: 'claims',
+    dataSource: 'hw_claim_status_records claim status=approved',
+    notes: 'Not the platform finance settlements ledger.',
+    columns: [
+      { name: 'claimReference', label: 'Claim', field: 'claimReference' },
+      { name: 'member', label: 'Member', field: 'member' },
+      { name: 'provider', label: 'Provider', field: 'provider' },
+      { name: 'approvedAmount', label: 'Approved amount', field: 'approvedAmount' },
+      { name: 'approvalDate', label: 'Approved', field: 'approvalDate' },
+      { name: 'settlementStatus', label: 'Settlement status', field: 'settlementStatus' },
+      { name: 'settlementReference', label: 'Settlement ref', field: 'settlementReference' },
+    ],
+  },
+  overdueOperationalTasks: {
+    label: 'Overdue Operational Tasks',
+    description: 'OPEN tasks with due_at in the past for this HMO provider.',
+    moduleTab: 'overview',
+    dataSource: 'hw_hmo_tasks status=OPEN due_at<now',
+    notes: 'Task writers are limited; empty lists are valid when no tasks are seeded.',
+    columns: [
+      { name: 'taskReference', label: 'Task', field: 'taskReference' },
+      { name: 'taskTitle', label: 'Title', field: 'taskTitle' },
+      { name: 'owner', label: 'Owner', field: 'owner' },
+      { name: 'assignedDate', label: 'Assigned', field: 'assignedDate' },
+      { name: 'dueDate', label: 'Due', field: 'dueDate' },
+      { name: 'daysOverdue', label: 'Days overdue', field: 'daysOverdue' },
+      { name: 'priority', label: 'Priority', field: 'priority' },
+      { name: 'status', label: 'Status', field: 'status' },
+    ],
+  },
+};
 
 export const hmoPortalService = new HmoPortalService();

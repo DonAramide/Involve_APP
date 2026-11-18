@@ -114,19 +114,7 @@
 
           <!-- Theme Toggle & Diagnostic View -->
           <div class="row items-center op-gap-8 no-wrap enterprise-subpanel q-px-sm q-py-xs rounded-borders" style="height: 28px; position: relative;">
-             <q-btn 
-               flat 
-               dense 
-               round 
-               size="xs" 
-               :icon="prefs.isDarkMode ? 'light_mode' : 'dark_mode'" 
-               :color="prefs.isDarkMode ? 'amber-5' : 'blue-5'"
-               @click="toggleTheme"
-             >
-               <q-tooltip class="enterprise-panel bg-panel text-main border-main shadow-24" anchor="bottom middle" self="top middle" style="font-size: 11px; border: 1px solid var(--enterprise-border); border-radius: 4px;">
-                 Toggle interface color profile (Dark Mode / Light Mode).
-               </q-tooltip>
-             </q-btn>
+             <ThemeAppearanceSelector />
              <q-separator vertical dark class="q-mx-xs bg-[#22282d]" />
              <span class="live-indicator-dot" :class="isConnected ? 'bg-green-5' : 'pulse-critical'"></span>
              <div class="text-right">
@@ -544,6 +532,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useTelemetryStream } from '../composables/useTelemetryStream'
 import { useOperatorPreferences } from '../composables/useOperatorPreferences'
+import ThemeAppearanceSelector from '../components/ThemeAppearanceSelector.vue'
 
 import EnterpriseCommandPalette from '../components/navigation/EnterpriseCommandPalette.vue'
 import GlobalSearchModal from '../components/GlobalSearchModal.vue'

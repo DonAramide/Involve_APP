@@ -80,9 +80,21 @@
               :key="key"
               class="col-xs-12 col-sm-6 col-md-3"
             >
-              <div class="bg-panel border-muted rounded-borders q-pa-md row items-center justify-between full-height">
+              <div
+                class="bg-panel border-muted rounded-borders q-pa-md row items-center justify-between full-height cursor-pointer hover-card kpi-card"
+                role="button"
+                tabindex="0"
+                :aria-label="`Open details for ${kpi.label}: ${Number(kpi.value || 0).toLocaleString()}`"
+                :title="`View records for ${kpi.label}`"
+                @click="openKpiDetail(key, kpi)"
+                @keydown.enter.prevent="openKpiDetail(key, kpi)"
+                @keydown.space.prevent="openKpiDetail(key, kpi)"
+              >
                 <div>
-                  <div class="text-caption text-muted">{{ kpi.label }}</div>
+                  <div class="text-caption text-muted row items-center op-gap-4">
+                    <span>{{ kpi.label }}</span>
+                    <q-icon name="open_in_new" size="14px" class="kpi-open-hint" aria-hidden="true" />
+                  </div>
                   <div class="text-h5 text-weight-bold q-mt-xs" :class="`text-${kpi.color || 'main'}`">
                     {{ Number(kpi.value || 0).toLocaleString() }}
                   </div>
@@ -91,6 +103,12 @@
               </div>
             </div>
           </div>
+
+          <HmoKpiDetailDrawer
+            ref="kpiDetailDrawerRef"
+            @open-module="onKpiOpenModule"
+            @row-action="onKpiRowAction"
+          />
 
           <!-- Quick Actions + Batch Pipeline Breakdown -->
           <div class="row q-col-gutter-md">
@@ -1019,6 +1037,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useQuasar } from 'quasar'
+import HmoKpiDetailDrawer from './HmoKpiDetailDrawer.vue'
 
 const props = defineProps({
   identity: { type: Object, required: true },
@@ -1034,6 +1053,7 @@ defineEmits(['enable-mfa'])
 const $q = useQuasar()
 const router = useRouter()
 const hmoTab = ref('overview')
+const kpiDetailDrawerRef = ref(null)
 const QUEUE_ENROLMENT_STATUSES = new Set([
   'enrolment_pending',
   'awaiting_verification',
@@ -1041,6 +1061,41 @@ const QUEUE_ENROLMENT_STATUSES = new Set([
   'awaiting_premium_payment',
   'draft',
 ])
+
+function openKpiDetail(kpiKey, kpi) {
+  kpiDetailDrawerRef.value?.open(kpiKey, { expectedTotal: kpi?.value })
+}
+
+function onKpiOpenModule(moduleTab) {
+  if (!moduleTab) return
+  hmoTab.value = moduleTab
+}
+
+function onKpiRowAction({ type, id }) {
+  if (type === 'enrollment') {
+    hmoTab.value = 'enrollments'
+    return
+  }
+  if (type === 'batch') {
+    hmoTab.value = 'excel_centre'
+    return
+  }
+  if (type === 'claim' || type === 'task') {
+    hmoTab.value = 'claims'
+    return
+  }
+  if (type === 'school') {
+    hmoTab.value = 'schools'
+    return
+  }
+  if (type === 'provider') {
+    hmoTab.value = 'providers'
+    return
+  }
+  if (id) {
+    $q.notify({ type: 'info', message: `Opened ${type} ${String(id).slice(0, 8)}…` })
+  }
+}
 
 const overviewData = ref(props.initialHmoDashboard || {})
 const orgProfile = ref({
@@ -1747,6 +1802,13 @@ onMounted(loadOverviewAndProfile)
 .border-muted { border: 1px solid #2a3339; }
 .border-bottom-light { border-bottom: 1px solid #1a2024; }
 .border-top { border-top: 1px solid #1a2024; }
-.hover-card { transition: transform 0.2s, border-color 0.2s; }
-.hover-card:hover { border-color: #4db6ac; transform: translateY(-2px); }
+.hover-card { transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.hover-card:hover { border-color: #4db6ac; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.kpi-card:focus-visible {
+  outline: 2px solid #4db6ac;
+  outline-offset: 2px;
+}
+.kpi-open-hint { opacity: 0.45; }
+.kpi-card:hover .kpi-open-hint,
+.kpi-card:focus-visible .kpi-open-hint { opacity: 0.9; }
 </style>

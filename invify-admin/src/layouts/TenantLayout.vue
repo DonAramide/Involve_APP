@@ -59,6 +59,8 @@
              </div>
           </div>
 
+          <ThemeAppearanceSelector />
+
           <!-- Active Persistent Session Identifier -->
           <q-btn-dropdown dense flat size="sm" color="grey-3" :content-style="isDarkMode ? 'background-color: #0f172a; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 6px;' : 'background-color: #FFFFFF; border: 1px solid #D1D5DB;'" class="q-px-xs">
             <template v-slot:label>
@@ -207,6 +209,8 @@ import { useQuasar } from 'quasar'
 import { adminApi, api } from '../api'
 import { logoutAuthenticatedSession } from '../auth/session'
 import InvifyLoadingState from '../components/InvifyLoadingState.vue'
+import ThemeAppearanceSelector from '../components/ThemeAppearanceSelector.vue'
+import { useOperatorPreferences } from '../composables/useOperatorPreferences'
 import { ensureTenantRealtime } from '../services/tenantSocket'
 import { useFinanceStore } from '../stores/finance.store'
 import { serviceModeTerms } from '../utils/serviceModeTerms'
@@ -214,8 +218,9 @@ import { industryLabel, tenantIndustry } from '../utils/tenantIndustry'
 
 const router = useRouter()
 const $q = useQuasar()
+const { prefs, isDarkMode } = useOperatorPreferences()
+void prefs
 
-const isDarkMode = ref(true)
 const sidebarCollapsed = ref(true)
 
 const operatorEmail = ref(localStorage.getItem('operator_email') || 'owner@business.com')

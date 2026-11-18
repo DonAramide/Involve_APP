@@ -19,6 +19,25 @@ export class HmoPortalController {
     }
   }
 
+  static async getKpiDetail(req: Request, res: Response) {
+    try {
+      const ctx = HmoPortalController.getCtx(req);
+      const kpiKey = String(req.query.kpiKey || '').trim();
+      if (!kpiKey) {
+        return res.status(400).json({ success: false, message: 'kpiKey is required' });
+      }
+      const page = Number(req.query.page || 1);
+      const pageSize = Number(req.query.pageSize || 25);
+      const search = typeof req.query.search === 'string' ? req.query.search : '';
+      const data = await hmoPortalService.getKpiDetail(ctx, { kpiKey, page, pageSize, search });
+      return res.status(200).json({ success: true, data });
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to load KPI details';
+      const status = /Unsupported KPI key/i.test(msg) ? 400 : 500;
+      return res.status(status).json({ success: false, message: msg });
+    }
+  }
+
   static async getProfile(req: Request, res: Response) {
     try {
       const ctx = HmoPortalController.getCtx(req);

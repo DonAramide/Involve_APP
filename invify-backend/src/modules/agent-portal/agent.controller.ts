@@ -7,7 +7,13 @@ import { agentRepository } from './repositories/agent.repository';
 import { evaluatePasswordPolicy } from '../../utils/password-policy';
 import { uploadBase64ToContabo } from './utils/kyc-storage';
 import { agentAccessService } from './services/agent-access.service';
-import { loadAgentFeeReadModel, loadAttributedTenantIds } from './services/agent-fee-read-model';
+import {
+  loadAgentFeeReadModel,
+  loadAttributedTenantIds,
+  paginateFinanceRows,
+  resolveFinanceAnalyticsRange,
+  filterFinanceActivityRows,
+} from './services/agent-fee-read-model';
 import { institutionClassificationService } from '../health-insurance/services/institution-classification.service';
 import { hmoPortalService } from '../health-insurance/services/hmo-portal.service';
 import { brandingPayloadForAgent } from './services/institution-branding';
@@ -1026,6 +1032,169 @@ export class AgentController {
   }
 
   /**
+   * Read-only HMO/Institute finance analytics. Does not post ledger, enable payouts, or change fee mode.
+   */
+  static async getFinanceAnalytics(req: Request, res: Response) {
+    try {
+      const authUser = (req as any).user;
+      if (!authUser || !authUser.id) {
+        return res.status(401).json({ success: false, message: 'Unauthorized' });
+      }
+
+      let { data: agent, error } = await supabaseAdmin
+        .from('agents')
+        .select('*')
+        .eq('auth_user_id', authUser.id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if ((!agent || error) && authUser.agentId) {
+        const byId = await supabaseAdmin
+          .from('agents')
+          .select('*')
+          .eq('id', authUser.agentId)
+          .is('deleted_at', null)
+          .maybeSingle();
+        agent = byId.data;
+        error = byId.error;
+      }
+      if ((!agent || error) && authUser.email) {
+        const byEmail = await supabaseAdmin
+          .from('agents')
+          .select('*')
+          .ilike('email', String(authUser.email).trim())
+          .is('deleted_at', null)
+          .maybeSingle();
+        agent = byEmail.data;
+        error = byEmail.error;
+      }
+      if (error || !agent) {
+        return res.status(403).json({ success: false, message: 'Institute profile not found. Access forbidden.' });
+      }
+
+      const agentId = agent.id;
+      const agentCode = String(agent.agent_code || '').trim();
+      const attributed = await loadAttributedTenantIds(agentId, agentCode).catch(() => ({
+        tenantIds: [] as string[],
+        attributedTenants: [] as any[],
+      }));
+      const window = resolveFinanceAnalyticsRange(
+        String(req.query.range || '30d'),
+        req.query.from ? String(req.query.from) : null,
+        req.query.to ? String(req.query.to) : null,
+      );
+      const windowMs = Math.max(0, Date.parse(window.to) - Date.parse(window.from));
+      const loadFrom = windowMs
+        ? new Date(Date.parse(window.from) - windowMs).toISOString()
+        : window.from;
+
+      // Destination read-model accepts agent scope only; date window is applied via activity filters below.
+      void loadFrom;
+      const feeOrchestration = await loadAgentFeeReadModel(agentCode, attributed.tenantIds, agentId).catch(() =>
+        summarizeEmptyAnalytics(agentCode, attributed.tenantIds, window),
+      );
+
+      const { data: wallet } = await supabaseAdmin.from('agent_wallets').select('*').eq('agent_id', agentId).maybeSingle();
+      const { data: ledger } = await supabaseAdmin
+        .from('wallet_ledger')
+        .select('*')
+        .eq('agent_id', agentId)
+        .order('created_at', { ascending: false })
+        .limit(25);
+
+      let legacyWithdrawals: any[] = [];
+      const { data: wdRows, error: wdErr } = await supabaseAdmin
+        .from('agent_withdrawal_requests')
+        .select('*')
+        .eq('agent_id', agentId)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (!wdErr && wdRows) {
+        legacyWithdrawals = wdRows.map((row: any) => ({
+          id: row.id,
+          reference: row.id,
+          withdrawal_reference: row.reference || row.id,
+          amount_kobo: Number.isFinite(Number(row.amount_kobo)) ? Number(row.amount_kobo) : Math.round(Number(row.amount || 0) * 100),
+          bank_account: row.bank_name && row.account_number
+            ? `${row.bank_name} • ${row.account_number}`
+            : row.account_name || row.bank_account || null,
+          request_date: row.created_at || row.requested_at,
+          created_at: row.created_at || row.requested_at,
+          approval_status: String(row.status || 'PENDING').toUpperCase(),
+          settlement_status: ['PAID', 'COMPLETED', 'SETTLED'].includes(String(row.status || '').toUpperCase())
+            ? 'SETTLED'
+            : ['REJECTED', 'FAILED'].includes(String(row.status || '').toUpperCase())
+              ? String(row.status).toUpperCase()
+              : 'UNSETTLED',
+          status: String(row.status || 'PENDING').toUpperCase(),
+          source: 'legacy_wallet',
+        }));
+      }
+
+      const feeWithdrawals = ((feeOrchestration as any).withdrawals || (feeOrchestration as any).recent_withdrawals || [])
+        .map((row: any) => ({ ...row, source: 'fee_orchestration' }));
+      const combinedWithdrawals = [...feeWithdrawals, ...legacyWithdrawals];
+
+      const shareFiltered = filterFinanceActivityRows(
+        ((feeOrchestration as any).fee_shares || (feeOrchestration as any).recent || []) as Record<string, unknown>[],
+        {
+          search: req.query.share_search ? String(req.query.share_search) : null,
+          status: req.query.share_status ? String(req.query.share_status) : null,
+        },
+      );
+      const withdrawalFiltered = filterFinanceActivityRows(combinedWithdrawals as Record<string, unknown>[], {
+        search: req.query.withdrawal_search ? String(req.query.withdrawal_search) : null,
+        status: req.query.withdrawal_status ? String(req.query.withdrawal_status) : null,
+        from: window.from,
+        to: window.to,
+      });
+
+      return res.status(200).json({
+        success: true,
+        read_only: true,
+        fee_orchestration_live: Boolean((feeOrchestration as any).fee_orchestration_live),
+        payout_execution_enabled: Boolean((feeOrchestration as any).payout_execution_enabled),
+        mode: (feeOrchestration as any).mode || 'SHADOW',
+        range: window,
+        kpis: {
+          assessed_kobo: Number((feeOrchestration as any).assessed_kobo || 0),
+          pending_payable_kobo: Number((feeOrchestration as any).pending_payable_kobo || 0),
+          pending_earnings: Number(wallet?.pending_balance || wallet?.pending_earnings || 0),
+          available_kobo: Number((feeOrchestration as any).available_kobo || 0),
+          legacy_wallet_available: Number(wallet?.available_balance || 0),
+          assessment_count: Number((feeOrchestration as any).assessment_count || 0),
+          principal_amount_kobo: (feeOrchestration as any).principal_amount_kobo,
+          principal_amount_available: Boolean((feeOrchestration as any).principal_amount_available),
+          cash_eligible: Boolean((feeOrchestration as any).fee_orchestration_live) && Number((feeOrchestration as any).available_kobo || 0) > 0,
+        },
+        trends: (feeOrchestration as any).kpis || {},
+        charts: (feeOrchestration as any).charts || {},
+        empty: Boolean((feeOrchestration as any).empty),
+        fee_shares: paginateFinanceRows(shareFiltered, req.query.share_page, req.query.page_size || 10),
+        withdrawals: paginateFinanceRows(withdrawalFiltered, req.query.withdrawal_page, req.query.page_size || 10),
+        wallet: {
+          summary: {
+            availableBalance: wallet?.available_balance || 0,
+            pendingEarnings: wallet?.pending_balance || wallet?.pending_earnings || 0,
+            pendingBalance: wallet?.pending_balance || 0,
+            totalEarnings: wallet?.total_earned || 0,
+          },
+          ledger: ledger || [],
+          accounting_vs_spendable: {
+            assessed_institute_share: 'accounting',
+            pending_payable: 'accounting',
+            legacy_wallet_available: 'spendable_legacy',
+            fee_orchestration_available: Boolean((feeOrchestration as any).fee_orchestration_live) ? 'spendable' : 'not_available',
+          },
+        },
+        labels: (feeOrchestration as any).labels || {},
+      });
+    } catch (err: any) {
+      console.error('[getFinanceAnalytics] Error:', err);
+      return res.status(500).json({ success: false, message: 'Failed to load finance analytics' });
+    }
+  }
+
+  /**
    * Session-scoped institution branding. Ignores any client-supplied institution id.
    */
   static async getBranding(req: Request, res: Response) {
@@ -1070,4 +1239,31 @@ export class AgentController {
     }
   }
 
+}
+
+function summarizeEmptyAnalytics(agentCode: string, ownedTenantIds: string[], window: { from: string; to: string }) {
+  return {
+    agent_code: agentCode,
+    mode: 'SHADOW',
+    fee_orchestration_live: false,
+    payout_execution_enabled: false,
+    assessed_kobo: 0,
+    pending_payable_kobo: 0,
+    available_kobo: 0,
+    assessment_count: 0,
+    recent: [],
+    fee_shares: [],
+    withdrawals: [],
+    recent_withdrawals: [],
+    charts: {
+      commission_by_day: [],
+      volume_by_day: [],
+      fee_distribution: [],
+      top_tenants_by_commission: [],
+      status_buckets: [],
+    },
+    empty: true,
+    range: window,
+    owned_tenant_count: ownedTenantIds.length,
+  };
 }
