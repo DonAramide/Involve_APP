@@ -1169,8 +1169,16 @@ export class AgentController {
         trends: (feeOrchestration as any).kpis || {},
         charts: (feeOrchestration as any).charts || {},
         empty: Boolean((feeOrchestration as any).empty),
-        fee_shares: paginateFinanceRows(shareFiltered, req.query.share_page, req.query.page_size || 10),
-        withdrawals: paginateFinanceRows(withdrawalFiltered, req.query.withdrawal_page, req.query.page_size || 10),
+        fee_shares: paginateFinanceRows(
+          shareFiltered,
+          typeof req.query.share_page === 'string' ? req.query.share_page : undefined,
+          typeof req.query.page_size === 'string' ? req.query.page_size : 10,
+        ),
+        withdrawals: paginateFinanceRows(
+          withdrawalFiltered,
+          typeof req.query.withdrawal_page === 'string' ? req.query.withdrawal_page : undefined,
+          typeof req.query.page_size === 'string' ? req.query.page_size : 10,
+        ),
         wallet: {
           summary: {
             availableBalance: wallet?.available_balance || 0,
