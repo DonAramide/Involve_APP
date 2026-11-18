@@ -443,6 +443,7 @@ registerCollisionAdmin('post', '/agents/:id/message-tenants', authenticate, chec
 registerCollisionAdmin('post', '/agents/:id/resend-invite', authenticate, checkRole(['super_admin']), AdminAgentController.resendInvite);
 registerCollisionAdmin('post', '/agents/:id/logo', authenticate, checkRole(['super_admin']), AdminAgentController.updateLogo);
 registerCollisionAdmin('delete', '/agents/:id/logo', authenticate, checkRole(['super_admin']), AdminAgentController.deleteLogo);
+registerCollisionAdmin('patch', '/agents/:id/branding', authenticate, checkRole(['super_admin', 'admin']), AdminAgentController.updateBranding);
 
 registerCollisionAdmin('post', '/tenants/:id/reset-passwords', authenticate, checkRole(['super_admin']), AdminController.resetTenantPasswords);
 
@@ -581,6 +582,7 @@ app.post('/api/agent/reset-password', authLimiter, AgentController.resetPassword
 app.post('/api/agent/resolve-suspension', AgentController.resolveSuspension);
 import { BankHmoDistributionController } from './modules/health-insurance/controllers/bank-hmo-distribution.controller';
 app.get('/api/agent/dashboard', authenticate, AgentController.getDashboard);
+app.get('/api/agent/branding', authenticate, AgentController.getBranding);
 app.get('/api/agent/hmo-distribution/catalogue', authenticate, BankHmoDistributionController.catalogue);
 app.get('/api/agent/hmo-distribution/catalogue/:providerId', authenticate, BankHmoDistributionController.provider);
 app.get('/api/agent/hmo-distribution/facilities', authenticate, BankHmoDistributionController.facilities);

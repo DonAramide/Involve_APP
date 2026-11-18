@@ -152,9 +152,13 @@ const routes = [
         meta: { title: 'Tenant Orchestration', workspace: 'admin', permission: 'admin_deploy', requiresAuth: true }
       },
       { 
-        path: 'admin/agents', 
+        path: 'admin/institute', 
         component: () => import('pages/admin/AgentOnboardingPage.vue'),
         meta: { title: 'Institute Governance', workspace: 'admin', permission: 'admin_agent_management', requiresAuth: true }
+      },
+      { 
+        path: 'admin/agents', 
+        redirect: (to) => ({ path: '/admin/institute', query: to.query, hash: to.hash }),
       },
       { 
         path: 'admin/certifications', 

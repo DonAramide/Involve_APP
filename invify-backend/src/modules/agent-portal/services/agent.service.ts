@@ -1,6 +1,7 @@
 import { agentRepository } from '../repositories/agent.repository';
 import { agentAccessService, AgentAccessError } from './agent-access.service';
 import { uploadBase64ToContabo, uploadInstitutionLogo, deleteInstitutionLogo } from '../utils/kyc-storage';
+import { brandingRecordFromInput } from './institution-branding';
 
 export const CANONICAL_INSTITUTION_TYPES = [
   'SCHOOL',
@@ -42,6 +43,14 @@ export interface OnboardAgentInput {
   cacNumber?: string;
   tin?: string;
   regulatoryMetadata?: Record<string, any>;
+  primaryColor?: string | null;
+  primary_color?: string | null;
+  secondaryColor?: string | null;
+  secondary_color?: string | null;
+  accentColor?: string | null;
+  accent_color?: string | null;
+  brandingEnabled?: boolean | null;
+  branding_enabled?: boolean | null;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,6 +68,14 @@ async function uploadKycFile(data: string | undefined, prefix: string, email: st
   } catch (err: any) {
     console.error(`[AgentService] KYC ${suffix} upload failed:`, err?.message || err);
     return '';
+  }
+}
+
+function parseBrandingInput(data: any, previous: Record<string, unknown> = {}) {
+  try {
+    return brandingRecordFromInput(data, previous);
+  } catch (err: any) {
+    throw new AgentAccessError(err?.message || 'Invalid institution brand colour', err?.status || 400);
   }
 }
 
@@ -181,6 +198,7 @@ export class AgentService {
             ministry_approval_number: ministryRef || undefined,
             cac_registration_number: cacRef || undefined,
             tax_identification_number: tinRef || undefined,
+            branding: parseBrandingInput(data),
             ...(data.regulatoryMetadata || {}),
           },
         },
@@ -488,6 +506,14 @@ export class AgentService {
       cacNumber?: string;
       tin?: string;
       regulatoryMetadata?: Record<string, any>;
+      primaryColor?: string | null;
+      primary_color?: string | null;
+      secondaryColor?: string | null;
+      secondary_color?: string | null;
+      accentColor?: string | null;
+      accent_color?: string | null;
+      brandingEnabled?: boolean | null;
+      branding_enabled?: boolean | null;
     },
     actorId: string,
     ipAddress?: string,
@@ -573,6 +599,11 @@ export class AgentService {
       profileUpdates.regulator_license_reference = nhiaRef || cbnRef || ministryRef || null;
     }
 
+    const brandingTouched = [
+      'primaryColor', 'primary_color', 'secondaryColor', 'secondary_color',
+      'accentColor', 'accent_color', 'brandingEnabled', 'branding_enabled',
+    ].some((key) => (data as any)[key] !== undefined);
+
     profileUpdates.regulatory_metadata = {
       ...existingMeta,
       ...(institutionType ? { institution_type: institutionType } : {}),
@@ -583,6 +614,9 @@ export class AgentService {
       ...(ministryRef ? { ministry_approval_number: ministryRef } : {}),
       ...(cacRef ? { cac_registration_number: cacRef } : {}),
       ...(tinRef ? { tax_identification_number: tinRef } : {}),
+      ...(brandingTouched
+        ? { branding: parseBrandingInput(data as any, existingMeta.branding || {}) }
+        : {}),
       ...(data.regulatoryMetadata || {}),
     };
 

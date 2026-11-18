@@ -1040,7 +1040,7 @@ const activeNavigationTree = computed(() => {
         { label: 'Pending KYC Documents', path: '/admin/kyc-pending', icon: 'pending_actions', color: 'amber-4', badge: 'Review', badgeBg: 'amber-10', badgeColor: 'amber-2' },
         { label: 'Operators Access Profiles', path: '/admin/users', icon: 'shield', color: 'cyan-4' },
         { label: 'Tenant Orchestration', path: '/admin/orchestration', icon: 'settings_input_component', color: 'accent', badge: 'Ecosystem', badgeBg: 'amber-10', badgeColor: 'amber-2' },
-        { label: 'Institute Governance & Onboarding', path: '/admin/agents', icon: 'support_agent', color: 'amber-4', badge: 'Field Ops', badgeBg: 'amber-10', badgeColor: 'amber-2' },
+        { label: 'Institute Governance & Onboarding', path: '/admin/institute', icon: 'support_agent', color: 'amber-4', badge: 'Field Ops', badgeBg: 'amber-10', badgeColor: 'amber-2' },
         { label: 'Fee Stakeholders', path: '/admin/platform-fees/stakeholders', icon: 'groups', color: 'teal-3' },
         { label: 'Fee Withdrawals (readiness)', path: '/admin/platform-fees/withdrawals', icon: 'outbox', color: 'teal-3' },
         { label: 'Institute Webhooks', path: '/admin/agent-webhooks', icon: 'webhook', color: 'teal-3' },

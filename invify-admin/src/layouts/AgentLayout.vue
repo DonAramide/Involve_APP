@@ -1,5 +1,10 @@
 <template>
-  <q-layout view="hHh lpR fFf" class="bg-main text-main font-inter">
+  <q-layout
+    view="hHh lpR fFf"
+    class="bg-main text-main font-inter institute-shell"
+    :class="isDark ? 'theme-dark institute-theme-dark' : 'theme-light institute-theme-light'"
+    :style="brandStyle"
+  >
     <q-header elevated class="bg-panel-darker border-bottom flex items-center justify-between q-px-md" style="height: 50px;">
       <div
         class="row items-center op-gap-8 no-wrap portal-home"
@@ -43,10 +48,15 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { pickInstituteCode } from '../utils/instituteIdentity'
+import { useInstituteAppearance } from '../composables/useInstituteAppearance'
+import { useInstituteBranding, clearInstituteBrandingCache } from '../composables/useInstituteBranding'
 
+const { isDark, setAppearance } = useInstituteAppearance()
 const router = useRouter()
 const route = useRoute()
 const agentInfo = ref(null)
+const { brandStyle } = useInstituteBranding(agentInfo)
+void setAppearance
 const displayAgentCode = computed(() =>
   pickInstituteCode(agentInfo.value?.agent_code, agentInfo.value?.agentCode),
 )
@@ -191,19 +201,24 @@ function goDashboard() {
 }
 
 const logout = () => {
+  clearInstituteBrandingCache(agentInfo.value?.id)
   localStorage.removeItem('invify_agent_token')
   localStorage.removeItem('invify_agent_info')
   agentInfo.value = null
   router.push('/institute/login')
 }
+
 </script>
 
 <style scoped>
-.bg-main { background-color: #0b0f12; }
-.bg-panel-darker { background-color: #0e1216; }
-.text-main { color: #f8f9fa; }
-.text-muted { color: #868e96; }
-.border-bottom { border-bottom: 1px solid #1a2024; }
+.bg-main { background-color: var(--institute-page-bg, #0b0f12); }
+.bg-panel-darker { background-color: var(--institute-subpanel-bg, #0e1216); }
+.text-main { color: var(--institute-text, #f8f9fa); }
+.text-muted { color: var(--institute-muted, #868e96); }
+.border-bottom { border-bottom: 1px solid var(--institute-border, #1a2024); }
 .font-inter { font-family: 'Inter', Roboto, sans-serif; }
 .portal-home { cursor: pointer; }
+.institute-shell {
+  --q-primary: var(--institution-primary, #1A73E8);
+}
 </style>

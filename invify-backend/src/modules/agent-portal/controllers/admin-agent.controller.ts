@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { agentService } from '../services/agent.service';
 import { AgentSchemaUnavailableError } from '../repositories/agent.repository';
 import { AgentAccessError } from '../services/agent-access.service';
+import { brandingPayloadForAgent } from '../services/institution-branding';
 
 function mapAgentRow(row: any) {
   if (!row) return null;
@@ -34,6 +35,7 @@ function mapAgentRow(row: any) {
     passportImage: profile?.profile_photo_url || null,
     idCard: profile?.regulatory_metadata?.id_card_url || null,
     createdAt: row.created_at,
+    branding: brandingPayloadForAgent(row),
     raw: row,
   };
 }
@@ -394,6 +396,46 @@ export class AdminAgentController {
     } catch (err: any) {
       if (err instanceof AgentAccessError) {
         return res.status(err.status).json({ success: false, message: err.message });
+      }
+      return handleAgentError(res, err);
+    }
+  }
+
+  /**
+   * Update institution branding only.
+   * PATCH /admin/agents/:id/branding
+   */
+  static async updateBranding(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const actorId = (req as any).user?.id || '00000000-0000-0000-0000-000000000000';
+      const updatedAgent = await agentService.updateAgentProfileDetails(
+        id,
+        {
+          primaryColor: req.body?.primaryColor ?? req.body?.primary_color,
+          secondaryColor: req.body?.secondaryColor ?? req.body?.secondary_color,
+          accentColor: req.body?.accentColor ?? req.body?.accent_color,
+          brandingEnabled: req.body?.brandingEnabled ?? req.body?.branding_enabled,
+        },
+        actorId,
+        req.ip,
+        req.headers['user-agent'],
+      );
+      const mapped = mapAgentRow(updatedAgent);
+      return res.status(200).json({
+        success: true,
+        message: 'Institution branding updated',
+        data: mapped,
+        agent: mapped,
+        branding: mapped?.branding || null,
+      });
+    } catch (err: any) {
+      if (err instanceof AgentAccessError) {
+        return res.status(err.status).json({
+          success: false,
+          message: err.message,
+          code: err.code || 'BRANDING_UPDATE_FAILED',
+        });
       }
       return handleAgentError(res, err);
     }

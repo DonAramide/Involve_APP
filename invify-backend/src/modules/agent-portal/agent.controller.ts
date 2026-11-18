@@ -10,6 +10,7 @@ import { agentAccessService } from './services/agent-access.service';
 import { loadAgentFeeReadModel, loadAttributedTenantIds } from './services/agent-fee-read-model';
 import { institutionClassificationService } from '../health-insurance/services/institution-classification.service';
 import { hmoPortalService } from '../health-insurance/services/hmo-portal.service';
+import { brandingPayloadForAgent } from './services/institution-branding';
 
 
 
@@ -228,11 +229,12 @@ export class AgentController {
 
       const { data: agentProfile } = await supabaseAdmin
         .from('agent_profiles')
-        .select('mfa_enabled, logo_url')
+        .select('mfa_enabled, logo_url, regulatory_metadata')
         .eq('agent_id', agent.id)
         .maybeSingle();
       const mfaEnabled = Boolean(agentProfile?.mfa_enabled);
       const logoUrl = agent.logo_url || agentProfile?.logo_url || null;
+      const branding = brandingPayloadForAgent({ ...agent, agent_profiles: [agentProfile || {}] });
       const tradingName = agent.trading_name || null;
 
       const instCtx = await institutionClassificationService
@@ -259,6 +261,7 @@ export class AgentController {
           tradingName: tradingName,
           logo_url: logoUrl,
           logoUrl: logoUrl,
+          branding,
           phone: agent.phone || agent.phone_number || null,
           status: agent.status,
           kycStatus: instCtx?.kycStatus || agent.kyc_status || null,
@@ -639,6 +642,13 @@ export class AgentController {
         hmoDashboard = await hmoPortalService.getDashboardOverview(instCtx).catch(() => null);
       }
 
+      const { data: brandProfile } = await supabaseAdmin
+        .from('agent_profiles')
+        .select('regulatory_metadata, logo_url')
+        .eq('agent_id', agentId)
+        .maybeSingle();
+      const branding = brandingPayloadForAgent({ ...agent, agent_profiles: [brandProfile || {}] });
+
       const payload = {
         success: true,
         identity: {
@@ -652,6 +662,7 @@ export class AgentController {
           institution: instCtx?.institutionName || agent.institution_name || agent.bank_name || agent.institution || null,
           institution_type: instCtx?.institutionType || 'BANK',
           institutionType: instCtx?.institutionType || 'BANK',
+          branding,
           portal_mode: instCtx?.portalMode || 'BANK',
           portalMode: instCtx?.portalMode || 'BANK',
           institution_id: instCtx?.institutionId || null,
@@ -1011,6 +1022,51 @@ export class AgentController {
     } catch (err: any) {
       console.error('[ResolveSuspension] Error:', err.message);
       return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  /**
+   * Session-scoped institution branding. Ignores any client-supplied institution id.
+   */
+  static async getBranding(req: Request, res: Response) {
+    try {
+      const authUser = (req as any).user;
+      if (!authUser || !authUser.id) {
+        return res.status(401).json({ success: false, message: 'Unauthorized' });
+      }
+      if (req.query.institutionId || req.query.institution_id || req.body?.institutionId) {
+        // Intentionally ignored: branding is always derived from the authenticated agent.
+      }
+      let { data: agent } = await supabaseAdmin
+        .from('agents')
+        .select('*')
+        .eq('auth_user_id', authUser.id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (!agent && authUser.agentId) {
+        const byId = await supabaseAdmin
+          .from('agents')
+          .select('*')
+          .eq('id', authUser.agentId)
+          .is('deleted_at', null)
+          .maybeSingle();
+        agent = byId.data;
+      }
+      if (!agent) {
+        return res.status(403).json({ success: false, message: 'Institute profile not found. Access forbidden.' });
+      }
+      const { data: profile } = await supabaseAdmin
+        .from('agent_profiles')
+        .select('regulatory_metadata, logo_url')
+        .eq('agent_id', agent.id)
+        .maybeSingle();
+      return res.status(200).json({
+        success: true,
+        branding: brandingPayloadForAgent({ ...agent, agent_profiles: [profile || {}] }),
+      });
+    } catch (err: any) {
+      console.error('[getBranding] Error:', err);
+      return res.status(500).json({ success: false, message: 'Failed to load institution branding' });
     }
   }
 

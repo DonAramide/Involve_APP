@@ -193,8 +193,14 @@
               <template v-slot:prepend><q-icon name="badge" /></template>
             </q-file>
             <q-input v-model="newAgent.agentCode" dark filled dense label="Institute Code" class="bg-panel-darker text-caption" maxlength="10" hint="Auto-generated or custom identifier" />
+
+            <InstitutionBrandIdentityFields
+              v-model="newAgent.primaryColor"
+              :logo-url="logoPreviewUrl"
+              :institution-name="newAgent.tradingName || newAgent.name"
+            />
             
-            <q-btn type="submit" dense color="cyan-3" text-color="black" label="PROVISION INSTITUTE (PENDING KYC VERIFICATION)" :loading="loading" class="q-mt-md text-weight-bold full-width" />
+            <q-btn type="submit" dense color="cyan-3" text-color="black" label="PROVISION INSTITUTE (PENDING KYC VERIFICATION)" :loading="loading" class="q-mt-md text-weight-bold full-width" :disable="!isValidHexColor(newAgent.primaryColor)" />
           </q-form>
         </q-card-section>
       </q-card>
@@ -377,6 +383,24 @@
                     </q-file>
                   </div>
                 </div>
+              </div>
+
+              <div class="bg-panel-darker rounded-borders border-muted q-pa-sm column op-gap-8">
+                <div class="row items-center justify-between">
+                  <span class="text-caption text-weight-bold text-muted" style="font-size: 10px; letter-spacing: 0.5px;">INSTITUTION BRANDING</span>
+                  <div class="row op-gap-8">
+                    <q-btn flat dense size="xs" color="grey-5" label="Cancel" :disable="!brandingDirty" @click="resetBrandingDraft" />
+                    <q-btn unelevated dense size="xs" color="cyan-3" text-color="black" label="Save branding" :loading="savingBranding" :disable="!brandingDirty || !isValidHexColor(brandingDraft)" @click="saveInstitutionBranding" />
+                  </div>
+                </div>
+                <div v-if="selectedAgent.branding" class="text-caption text-muted">
+                  Current: {{ selectedAgent.branding.primary_color }} · {{ selectedAgent.branding.source === 'institution' ? 'custom' : 'Invify default' }}
+                </div>
+                <InstitutionBrandIdentityFields
+                  v-model="brandingDraft"
+                  :logo-url="selectedAgent.logoUrl"
+                  :institution-name="selectedAgent.tradingName || selectedAgent.name"
+                />
               </div>
 
               <!-- KYC Documentation -->
@@ -573,10 +597,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useQuasar, copyToClipboard } from 'quasar'
 import axios from '../../api'
 import { useCurrency } from '../../composables/useCurrency'
+import InstitutionBrandIdentityFields from './components/InstitutionBrandIdentityFields.vue'
+import { isValidHexColor, INVIFY_DEFAULT_PRIMARY } from '../../utils/institutionBranding'
 
 const $q = useQuasar()
 const { currentCurrency } = useCurrency()
@@ -808,7 +834,15 @@ const newAgent = ref({
   ministryApprovalNumber: '',
   cacNumber: '',
   tin: '',
+  primaryColor: INVIFY_DEFAULT_PRIMARY,
 })
+
+const brandingDraft = ref(INVIFY_DEFAULT_PRIMARY)
+const brandingSaved = ref(INVIFY_DEFAULT_PRIMARY)
+const savingBranding = ref(false)
+const brandingDirty = computed(
+  () => String(brandingDraft.value || '').toUpperCase() !== String(brandingSaved.value || '').toUpperCase(),
+)
 
 const sameAsPhone = ref(false)
 
@@ -890,6 +924,10 @@ const fetchAgents = async () => {
 const onboardAgent = async () => {
   loading.value = true
   try {
+    if (!isValidHexColor(newAgent.value.primaryColor)) {
+      $q.notify({ type: 'negative', message: 'Enter a valid six-digit HEX colour such as #2457C5', position: 'top-right' })
+      return
+    }
     const code = newAgent.value.agentCode.trim().toUpperCase() || generateCode()
     
     let passportImage = ''
@@ -917,6 +955,7 @@ const onboardAgent = async () => {
       ministryApprovalNumber: newAgent.value.ministryApprovalNumber,
       cacNumber: newAgent.value.cacNumber,
       tin: newAgent.value.tin,
+      primaryColor: newAgent.value.primaryColor,
     }, {
       headers: { Authorization: `Bearer ${token}` }
     })
@@ -942,6 +981,7 @@ const onboardAgent = async () => {
     newAgent.value.ministryApprovalNumber = ''
     newAgent.value.cacNumber = ''
     newAgent.value.tin = ''
+    newAgent.value.primaryColor = INVIFY_DEFAULT_PRIMARY
     passportFile.value = null
     idCardFile.value = null
     clearLogoSelection()
@@ -968,11 +1008,47 @@ const openAgentProfile = async (id) => {
     })
     selectedAgent.value = res.data.agent || res.data.data
     selectedAgentTenants.value = res.data.tenants || []
+    resetBrandingDraft()
   } catch (err) {
     $q.notify({ type: 'negative', message: `Failed to load profile: ${err.message}`, position: 'top-right' })
     showProfileDialog.value = false
   } finally {
     loadingProfile.value = false
+  }
+}
+
+function resetBrandingDraft() {
+  const color = selectedAgent.value?.branding?.primary_color || INVIFY_DEFAULT_PRIMARY
+  brandingDraft.value = color
+  brandingSaved.value = color
+}
+
+const saveInstitutionBranding = async () => {
+  if (!selectedAgent.value?.id) return
+  if (!isValidHexColor(brandingDraft.value)) {
+    $q.notify({ type: 'negative', message: 'Enter a valid six-digit HEX colour such as #2457C5' })
+    return
+  }
+  savingBranding.value = true
+  try {
+    const token = localStorage.getItem('invify_token') || localStorage.getItem('invify_access_token')
+    const res = await axios.patch(`/api/admin/agents/${selectedAgent.value.id}/branding`, {
+      primaryColor: brandingDraft.value,
+    }, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    const updated = res.data?.agent || res.data?.data
+    if (updated) {
+      selectedAgent.value = { ...selectedAgent.value, ...updated }
+      const inList = agents.value.find((a) => a.id === selectedAgent.value.id)
+      if (inList) Object.assign(inList, updated)
+    }
+    brandingSaved.value = selectedAgent.value?.branding?.primary_color || brandingDraft.value
+    $q.notify({ type: 'positive', message: 'Institution branding saved' })
+  } catch (err) {
+    $q.notify({ type: 'negative', message: err.response?.data?.message || 'Branding update failed' })
+  } finally {
+    savingBranding.value = false
   }
 }
 
