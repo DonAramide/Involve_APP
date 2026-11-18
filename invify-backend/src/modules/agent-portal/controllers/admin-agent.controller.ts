@@ -434,7 +434,7 @@ export class AdminAgentController {
         return res.status(err.status).json({
           success: false,
           message: err.message,
-          code: err.code || 'BRANDING_UPDATE_FAILED',
+          code: (err as any).code || 'BRANDING_UPDATE_FAILED',
         });
       }
       return handleAgentError(res, err);
