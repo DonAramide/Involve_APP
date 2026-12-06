@@ -13,7 +13,7 @@ class GetItems {
 class AddItem {
   final ItemRepository repository;
   AddItem(this.repository);
-  Future<void> call(Item item) => repository.addItem(item);
+  Future<int> call(Item item) => repository.addItem(item);
 }
 
 class UpdateItem {

@@ -28,6 +28,7 @@ import 'package:involve_app/core/utils/bloc_observer.dart';
 import 'package:involve_app/core/services/device_notification_service.dart';
 import 'package:involve_app/features/stock/data/datasources/app_database.dart';
 import 'package:involve_app/features/stock/data/repositories/item_repository_impl.dart';
+import 'package:involve_app/features/stock/data/uom/product_uom_local_repository.dart';
 import 'package:involve_app/features/stock/domain/repositories/item_repository.dart';
 import 'package:involve_app/features/stock/data/repositories/category_repository_impl.dart';
 import 'package:involve_app/features/stock/domain/repositories/category_repository.dart';
@@ -777,6 +778,7 @@ class _InvolveAppState extends State<InvolveApp> {
               addExpenseUC: dependencies.addExpense,
               getExpensesUC: dependencies.getExpenses,
               getTotalExpensesUC: dependencies.getTotalExpenses,
+              productUomRepository: ProductUomLocalRepository(dependencies.database),
             )..add(LoadItems()),
           ),
           BlocProvider(

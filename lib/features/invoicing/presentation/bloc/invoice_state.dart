@@ -11,11 +11,48 @@ abstract class InvoiceEvent extends Equatable {
 
 class AddItemToInvoice extends InvoiceEvent {
   final Item item;
+  /// Delta in **base units** (may be negative to decrement).
   final int quantity;
   final String? serviceMeta;
-  AddItemToInvoice(this.item, this.quantity, {this.serviceMeta});
+  /// When set, overrides [Item.price] as price **per base unit**.
+  final double? unitPrice;
+  final String? sellingUnitId;
+  final String? sellingUnitAbbr;
+  final String? sellingUnitName;
+  final String? baseUnitAbbr;
+  /// Delta in cashier selling units (same sign intent as [quantity]).
+  final int? enteredSellingQtyDelta;
+  final String? conversionToBase;
+  final double? displaySellingUnitPrice;
+
+  AddItemToInvoice(
+    this.item,
+    this.quantity, {
+    this.serviceMeta,
+    this.unitPrice,
+    this.sellingUnitId,
+    this.sellingUnitAbbr,
+    this.sellingUnitName,
+    this.baseUnitAbbr,
+    this.enteredSellingQtyDelta,
+    this.conversionToBase,
+    this.displaySellingUnitPrice,
+  });
+
   @override
-  List<Object?> get props => [item, quantity, serviceMeta];
+  List<Object?> get props => [
+        item,
+        quantity,
+        serviceMeta,
+        unitPrice,
+        sellingUnitId,
+        sellingUnitAbbr,
+        sellingUnitName,
+        baseUnitAbbr,
+        enteredSellingQtyDelta,
+        conversionToBase,
+        displaySellingUnitPrice,
+      ];
 }
 
 class RemoveItemFromInvoice extends InvoiceEvent {

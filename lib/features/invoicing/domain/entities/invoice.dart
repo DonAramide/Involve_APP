@@ -9,7 +9,9 @@ enum DiscountType { amount, percentage }
 class InvoiceItem extends Equatable {
   final int? id;
   final Item item;
+  /// Quantity in **base units** (legacy integer stock deduction).
   final int quantity;
+  /// Price **per base unit**.
   final double unitPrice;
 
   final String type; // 'product' | 'service'
@@ -18,6 +20,17 @@ class InvoiceItem extends Equatable {
   final double? printPrice;
   final int returnedQuantity;
   final bool isReplacement;
+
+  /// F5-lite UOM snapshot (in-memory cart / session display).
+  final String? sellingUnitId;
+  final String? sellingUnitAbbr;
+  final String? sellingUnitName;
+  final String? baseUnitAbbr;
+  /// Cashier-entered selling units for this line (not base).
+  final int? enteredSellingQty;
+  final String? conversionToBase;
+  /// Display price per selling unit (override or derived).
+  final double? displaySellingUnitPrice;
 
   const InvoiceItem({
     this.id,
@@ -30,10 +43,35 @@ class InvoiceItem extends Equatable {
     this.printPrice,
     this.returnedQuantity = 0,
     this.isReplacement = false,
+    this.sellingUnitId,
+    this.sellingUnitAbbr,
+    this.sellingUnitName,
+    this.baseUnitAbbr,
+    this.enteredSellingQty,
+    this.conversionToBase,
+    this.displaySellingUnitPrice,
   });
 
   double get total => quantity * unitPrice;
   double get totalPrint => quantity * (printPrice ?? unitPrice);
+
+  bool get hasUomSnapshot =>
+      sellingUnitId != null && sellingUnitId!.isNotEmpty && enteredSellingQty != null;
+
+  /// Whole base units represented by one selling unit (1 when unknown / 1:1).
+  int get baseUnitsPerSelling {
+    if (conversionToBase == null || conversionToBase!.isEmpty) return 1;
+    if (enteredSellingQty == null || enteredSellingQty! <= 0) return 1;
+    final per = quantity ~/ enteredSellingQty!;
+    return per > 0 ? per : 1;
+  }
+
+  String? get uomCartSubtitle {
+    if (!hasUomSnapshot) return null;
+    final sellAbbr = sellingUnitAbbr ?? 'unit';
+    final base = (baseUnitAbbr == null || baseUnitAbbr!.isEmpty) ? 'base' : baseUnitAbbr!;
+    return '$enteredSellingQty $sellAbbr (= $quantity $base)';
+  }
 
   InvoiceItem copyWith({
     int? id,
@@ -45,6 +83,14 @@ class InvoiceItem extends Equatable {
     String? syncId,
     double? printPrice,
     int? returnedQuantity,
+    String? sellingUnitId,
+    String? sellingUnitAbbr,
+    String? sellingUnitName,
+    String? baseUnitAbbr,
+    int? enteredSellingQty,
+    String? conversionToBase,
+    double? displaySellingUnitPrice,
+    bool clearUom = false,
   }) {
     return InvoiceItem(
       id: id ?? this.id,
@@ -56,12 +102,38 @@ class InvoiceItem extends Equatable {
       syncId: syncId ?? this.syncId,
       printPrice: printPrice ?? this.printPrice,
       returnedQuantity: returnedQuantity ?? this.returnedQuantity,
-      isReplacement: isReplacement ?? this.isReplacement,
+      isReplacement: this.isReplacement,
+      sellingUnitId: clearUom ? null : (sellingUnitId ?? this.sellingUnitId),
+      sellingUnitAbbr: clearUom ? null : (sellingUnitAbbr ?? this.sellingUnitAbbr),
+      sellingUnitName: clearUom ? null : (sellingUnitName ?? this.sellingUnitName),
+      baseUnitAbbr: clearUom ? null : (baseUnitAbbr ?? this.baseUnitAbbr),
+      enteredSellingQty: clearUom ? null : (enteredSellingQty ?? this.enteredSellingQty),
+      conversionToBase: clearUom ? null : (conversionToBase ?? this.conversionToBase),
+      displaySellingUnitPrice:
+          clearUom ? null : (displaySellingUnitPrice ?? this.displaySellingUnitPrice),
     );
   }
 
   @override
-  List<Object?> get props => [id, item, quantity, unitPrice, type, serviceMeta, syncId, printPrice, returnedQuantity, isReplacement];
+  List<Object?> get props => [
+        id,
+        item,
+        quantity,
+        unitPrice,
+        type,
+        serviceMeta,
+        syncId,
+        printPrice,
+        returnedQuantity,
+        isReplacement,
+        sellingUnitId,
+        sellingUnitAbbr,
+        sellingUnitName,
+        baseUnitAbbr,
+        enteredSellingQty,
+        conversionToBase,
+        displaySellingUnitPrice,
+      ];
 }
 
 class Invoice extends Equatable {

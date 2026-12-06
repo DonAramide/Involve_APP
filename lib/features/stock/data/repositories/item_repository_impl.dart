@@ -36,9 +36,9 @@ class ItemRepositoryImpl implements ItemRepository {
   }
 
   @override
-  Future<void> addItem(Item item) async {
+  Future<int> addItem(Item item) async {
     final now = DateTime.now();
-    await db.into(db.items).insert(
+    return db.into(db.items).insert(
           ItemsCompanion.insert(
             name: item.name,
             category: item.category.name,

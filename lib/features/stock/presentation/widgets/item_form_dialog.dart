@@ -3,16 +3,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:collection/collection.dart';
+import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../../../core/services/finance_api_client.dart';
+import '../../../../core/utils/app_config.dart';
 import '../../../../core/utils/validators.dart';
 import '../../domain/entities/item.dart';
 import '../../domain/entities/category.dart';
+import '../../data/datasources/app_database.dart';
+import '../../data/uom/product_uom_local_repository.dart';
+import '../../data/uom/uom_local_data_source.dart';
+import '../../data/uom/uom_remote_data_source.dart';
+import '../../data/uom/uom_repository_impl.dart';
+import '../../domain/uom/product_uom_entities.dart';
+import '../../domain/uom/product_uom_validator.dart';
+import '../../domain/uom/uom_repository.dart';
 import '../bloc/stock_bloc.dart';
 import '../bloc/stock_state.dart';
+import '../uom/product_uom_form_section.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../settings/presentation/bloc/settings_state.dart';
 import '../../../settings/domain/entities/settings.dart';
+import '../../../settings/domain/services/security_service.dart';
 import '../../../../core/utils/terminology.dart';
 import '../../../../core/widgets/barcode_scanner_dialog.dart';
 import '../../../dashboard/presentation/pages/dashboard_page.dart';
@@ -46,6 +59,16 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
   String? _serviceCategory; 
   late String _businessMode;
   bool _saveSubmitted = false;
+
+  // UOM F2
+  final _uomSectionKey = GlobalKey<ProductUomFormSectionState>();
+  ProductUomProfileDraft? _uomDraft;
+  ProductUomProfileDraft? _loadedUomProfile;
+  late final UomRepository _uomRepository;
+  late final ProductUomLocalRepository _productUomRepository;
+  String _tenantId = 'unknown';
+  bool _uomEnabled = false;
+  bool _uomReady = false;
 
   @override
   void initState() {
@@ -85,11 +108,53 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         _billingType = 'fixed';
       }
     }
+
+    final sl = GetIt.instance;
+    final db = sl.isRegistered<AppDatabase>() ? sl<AppDatabase>() : AppDatabase();
+    FinanceApiClient api;
+    if (sl.isRegistered<FinanceApiClient>()) {
+      api = sl<FinanceApiClient>();
+    } else {
+      api = FinanceApiClient(
+        baseUrl: AppConfig.baseUrl,
+        getToken: () => SecurityService().getOfflineToken(),
+        getTenantId: () => SecurityService().getTenantId(),
+      );
+    }
+    _uomRepository = UomRepositoryImpl.create(
+      remote: UomRemoteDataSourceImpl(api),
+      local: UomLocalDataSourceImpl(db),
+    );
+    _productUomRepository = ProductUomLocalRepository(db);
+    _initTenantAndProfile();
     
     // Ensure categories are loaded
     final businessMode = context.read<SettingsBloc>().state.settings?.businessMode;
     widget.stockBloc.add(LoadCategories(businessMode: businessMode));
     widget.stockBloc.add(ResetStockStatus());
+  }
+
+  Future<void> _initTenantAndProfile() async {
+    try {
+      _tenantId = await SecurityService().getTenantId();
+    } catch (_) {
+      _tenantId = 'unknown';
+    }
+    if (widget.item?.id != null) {
+      final profile = await _productUomRepository.getProfile(
+        tenantId: _tenantId,
+        itemId: widget.item!.id!,
+      );
+      if (!mounted) return;
+      setState(() {
+        _loadedUomProfile = profile;
+        _uomDraft = profile;
+        _uomEnabled = profile?.enabled == true;
+        _uomReady = true;
+      });
+    } else if (mounted) {
+      setState(() => _uomReady = true);
+    }
   }
 
   @override
@@ -171,10 +236,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         }
         if (state.status == StockStatus.failure && state.error != null) {
           _saveSubmitted = false;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+          showDialog<void>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Could not save'),
               content: Text(state.error!),
-              backgroundColor: Colors.red,
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+              ],
             ),
           );
         }
@@ -347,7 +416,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                   },
                 ),
                 
-                if (_type == 'product') ...[
+                if (_type == 'product' && !_uomEnabled) ...[
                   TextFormField(
                     initialValue: _stockQty.toString(),
                     decoration: const InputDecoration(labelText: 'Stock Quantity'),
@@ -361,6 +430,22 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                     keyboardType: TextInputType.number,
                     onSaved: (val) => _minStockLevel = double.tryParse(val ?? '0') ?? 0,
                     validator: (val) => InputValidator.validateNumber(val, 'Min Stock'),
+                  ),
+                ],
+                if (_type == 'product' && _uomReady) ...[
+                  const SizedBox(height: 8),
+                  ProductUomFormSection(
+                    key: _uomSectionKey,
+                    tenantId: _tenantId,
+                    uomRepository: _uomRepository,
+                    initial: _loadedUomProfile,
+                    basePriceText: _priceController.text,
+                    onChanged: (draft) {
+                      setState(() {
+                        _uomDraft = draft;
+                        _uomEnabled = draft.enabled;
+                      });
+                    },
                   ),
                 ],
                 ] else ...[
@@ -489,6 +574,9 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
       _selectedCategoryId = null;
       _imageBytes = null;
       _minStockLevel = 0;
+      _loadedUomProfile = null;
+      _uomDraft = null;
+      _uomEnabled = false;
       _businessMode = settings.businessMode;
       if (settings.businessMode == 'school') {
         _type = 'service';
@@ -504,10 +592,53 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
+
+      ProductUomProfileDraft? profile;
+      if (_type == 'product') {
+        profile = _uomSectionKey.currentState?.draft ?? _uomDraft;
+        if (profile != null && profile.enabled) {
+          final validation = ProductUomValidator.validate(profile);
+          if (!validation.isValid) {
+            // SnackBars render behind this AlertDialog and are effectively invisible.
+            showDialog<void>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: const Text('Check Units of Measurement'),
+                content: Text(validation.errors.join('\n')),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+                ],
+              ),
+            );
+            return;
+          }
+        }
+      }
+
       _saveSubmitted = true;
 
       final price = double.tryParse(_priceController.text) ?? 0.0;
       final costPrice = double.tryParse(_costPriceController.text) ?? 0.0;
+
+      // Legacy integer stock: unchanged for non-UOM; for UOM only write when whole (never round fractional).
+      var stockQty = _type == 'service' ? 999999 : _stockQty;
+      var minStock = _minStockLevel;
+      if (_type == 'product' && profile != null && profile.enabled) {
+        final legacy = profile.legacyIntegerStockOrNull();
+        if (legacy != null) {
+          stockQty = legacy;
+        } else {
+          // Keep existing integer stock; do not round fractional base qty into stock_qty.
+          stockQty = widget.item?.stockQty ?? 0;
+        }
+        final minBase = profile.minStockQtyBase;
+        if (minBase != null && minBase.isNotEmpty) {
+          final wholeMin = int.tryParse(minBase);
+          if (wholeMin != null) {
+            minStock = wholeMin.toDouble();
+          }
+        }
+      }
 
       final newItem = Item(
         id: widget.item?.id,
@@ -516,8 +647,8 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         categoryId: _selectedCategoryId,
         price: price,
         costPrice: costPrice,
-        stockQty: _type == 'service' ? 999999 : _stockQty, 
-        minStockQty: _minStockLevel,
+        stockQty: stockQty,
+        minStockQty: minStock,
         image: _imageBytes,
         type: _type,
         billingType: _billingType,
@@ -527,10 +658,14 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         barcode: _barcodeController.text.trim().isEmpty ? null : _barcodeController.text.trim(),
       );
 
+      final uomPayload = (_type == 'product')
+          ? (profile ?? ProductUomProfileDraft(tenantId: _tenantId, enabled: false))
+          : null;
+
       if (widget.item == null) {
-        widget.stockBloc.add(AddStockItem(newItem));
+        widget.stockBloc.add(AddStockItem(newItem, uomProfile: uomPayload));
       } else {
-        widget.stockBloc.add(UpdateStockItem(newItem));
+        widget.stockBloc.add(UpdateStockItem(newItem, uomProfile: uomPayload));
       }
     }
   }

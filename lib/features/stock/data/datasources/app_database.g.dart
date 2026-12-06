@@ -24726,6 +24726,3613 @@ class OutboxTableCompanion extends UpdateCompanion<OutboxEvent> {
   }
 }
 
+class $UomSettingsMetaTable extends UomSettingsMeta
+    with TableInfo<$UomSettingsMetaTable, UomSettingsMetaRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UomSettingsMetaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _fetchedAtMeta =
+      const VerificationMeta('fetchedAt');
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+      'fetched_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _sourceHashMeta =
+      const VerificationMeta('sourceHash');
+  @override
+  late final GeneratedColumn<String> sourceHash = GeneratedColumn<String>(
+      'source_hash', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _lastFetchOnlineMeta =
+      const VerificationMeta('lastFetchOnline');
+  @override
+  late final GeneratedColumn<bool> lastFetchOnline = GeneratedColumn<bool>(
+      'last_fetch_online', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("last_fetch_online" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [tenantId, fetchedAt, sourceHash, lastFetchOnline];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'uom_settings_meta';
+  @override
+  VerificationContext validateIntegrity(Insertable<UomSettingsMetaRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(_fetchedAtMeta,
+          fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta));
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    if (data.containsKey('source_hash')) {
+      context.handle(
+          _sourceHashMeta,
+          sourceHash.isAcceptableOrUnknown(
+              data['source_hash']!, _sourceHashMeta));
+    }
+    if (data.containsKey('last_fetch_online')) {
+      context.handle(
+          _lastFetchOnlineMeta,
+          lastFetchOnline.isAcceptableOrUnknown(
+              data['last_fetch_online']!, _lastFetchOnlineMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tenantId};
+  @override
+  UomSettingsMetaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UomSettingsMetaRow(
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      fetchedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}fetched_at'])!,
+      sourceHash: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}source_hash'])!,
+      lastFetchOnline: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}last_fetch_online'])!,
+    );
+  }
+
+  @override
+  $UomSettingsMetaTable createAlias(String alias) {
+    return $UomSettingsMetaTable(attachedDatabase, alias);
+  }
+}
+
+class UomSettingsMetaRow extends DataClass
+    implements Insertable<UomSettingsMetaRow> {
+  final String tenantId;
+  final DateTime fetchedAt;
+  final String sourceHash;
+  final bool lastFetchOnline;
+  const UomSettingsMetaRow(
+      {required this.tenantId,
+      required this.fetchedAt,
+      required this.sourceHash,
+      required this.lastFetchOnline});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    map['source_hash'] = Variable<String>(sourceHash);
+    map['last_fetch_online'] = Variable<bool>(lastFetchOnline);
+    return map;
+  }
+
+  UomSettingsMetaCompanion toCompanion(bool nullToAbsent) {
+    return UomSettingsMetaCompanion(
+      tenantId: Value(tenantId),
+      fetchedAt: Value(fetchedAt),
+      sourceHash: Value(sourceHash),
+      lastFetchOnline: Value(lastFetchOnline),
+    );
+  }
+
+  factory UomSettingsMetaRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UomSettingsMetaRow(
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+      sourceHash: serializer.fromJson<String>(json['sourceHash']),
+      lastFetchOnline: serializer.fromJson<bool>(json['lastFetchOnline']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tenantId': serializer.toJson<String>(tenantId),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+      'sourceHash': serializer.toJson<String>(sourceHash),
+      'lastFetchOnline': serializer.toJson<bool>(lastFetchOnline),
+    };
+  }
+
+  UomSettingsMetaRow copyWith(
+          {String? tenantId,
+          DateTime? fetchedAt,
+          String? sourceHash,
+          bool? lastFetchOnline}) =>
+      UomSettingsMetaRow(
+        tenantId: tenantId ?? this.tenantId,
+        fetchedAt: fetchedAt ?? this.fetchedAt,
+        sourceHash: sourceHash ?? this.sourceHash,
+        lastFetchOnline: lastFetchOnline ?? this.lastFetchOnline,
+      );
+  UomSettingsMetaRow copyWithCompanion(UomSettingsMetaCompanion data) {
+    return UomSettingsMetaRow(
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      sourceHash:
+          data.sourceHash.present ? data.sourceHash.value : this.sourceHash,
+      lastFetchOnline: data.lastFetchOnline.present
+          ? data.lastFetchOnline.value
+          : this.lastFetchOnline,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UomSettingsMetaRow(')
+          ..write('tenantId: $tenantId, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('sourceHash: $sourceHash, ')
+          ..write('lastFetchOnline: $lastFetchOnline')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(tenantId, fetchedAt, sourceHash, lastFetchOnline);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UomSettingsMetaRow &&
+          other.tenantId == this.tenantId &&
+          other.fetchedAt == this.fetchedAt &&
+          other.sourceHash == this.sourceHash &&
+          other.lastFetchOnline == this.lastFetchOnline);
+}
+
+class UomSettingsMetaCompanion extends UpdateCompanion<UomSettingsMetaRow> {
+  final Value<String> tenantId;
+  final Value<DateTime> fetchedAt;
+  final Value<String> sourceHash;
+  final Value<bool> lastFetchOnline;
+  final Value<int> rowid;
+  const UomSettingsMetaCompanion({
+    this.tenantId = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.sourceHash = const Value.absent(),
+    this.lastFetchOnline = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UomSettingsMetaCompanion.insert({
+    required String tenantId,
+    required DateTime fetchedAt,
+    this.sourceHash = const Value.absent(),
+    this.lastFetchOnline = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : tenantId = Value(tenantId),
+        fetchedAt = Value(fetchedAt);
+  static Insertable<UomSettingsMetaRow> custom({
+    Expression<String>? tenantId,
+    Expression<DateTime>? fetchedAt,
+    Expression<String>? sourceHash,
+    Expression<bool>? lastFetchOnline,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (sourceHash != null) 'source_hash': sourceHash,
+      if (lastFetchOnline != null) 'last_fetch_online': lastFetchOnline,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UomSettingsMetaCompanion copyWith(
+      {Value<String>? tenantId,
+      Value<DateTime>? fetchedAt,
+      Value<String>? sourceHash,
+      Value<bool>? lastFetchOnline,
+      Value<int>? rowid}) {
+    return UomSettingsMetaCompanion(
+      tenantId: tenantId ?? this.tenantId,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      sourceHash: sourceHash ?? this.sourceHash,
+      lastFetchOnline: lastFetchOnline ?? this.lastFetchOnline,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (sourceHash.present) {
+      map['source_hash'] = Variable<String>(sourceHash.value);
+    }
+    if (lastFetchOnline.present) {
+      map['last_fetch_online'] = Variable<bool>(lastFetchOnline.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UomSettingsMetaCompanion(')
+          ..write('tenantId: $tenantId, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('sourceHash: $sourceHash, ')
+          ..write('lastFetchOnline: $lastFetchOnline, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UomCategoriesCacheTable extends UomCategoriesCache
+    with TableInfo<$UomCategoriesCacheTable, UomCategoryCacheRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UomCategoriesCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _categoryIdMeta =
+      const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+      'category_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+      'code', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sortOrderMeta =
+      const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+      'sort_order', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _dimensionFamilyMeta =
+      const VerificationMeta('dimensionFamily');
+  @override
+  late final GeneratedColumn<String> dimensionFamily = GeneratedColumn<String>(
+      'dimension_family', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _isSystemMeta =
+      const VerificationMeta('isSystem');
+  @override
+  late final GeneratedColumn<bool> isSystem = GeneratedColumn<bool>(
+      'is_system', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_system" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _enabledMeta =
+      const VerificationMeta('enabled');
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+      'enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("enabled" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _payloadJsonMeta =
+      const VerificationMeta('payloadJson');
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+      'payload_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('{}'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        tenantId,
+        categoryId,
+        code,
+        name,
+        sortOrder,
+        dimensionFamily,
+        isSystem,
+        enabled,
+        payloadJson
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'uom_categories_cache';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<UomCategoryCacheRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+          _categoryIdMeta,
+          categoryId.isAcceptableOrUnknown(
+              data['category_id']!, _categoryIdMeta));
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+          _codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(_sortOrderMeta,
+          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+    }
+    if (data.containsKey('dimension_family')) {
+      context.handle(
+          _dimensionFamilyMeta,
+          dimensionFamily.isAcceptableOrUnknown(
+              data['dimension_family']!, _dimensionFamilyMeta));
+    }
+    if (data.containsKey('is_system')) {
+      context.handle(_isSystemMeta,
+          isSystem.isAcceptableOrUnknown(data['is_system']!, _isSystemMeta));
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(_enabledMeta,
+          enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta));
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+          _payloadJsonMeta,
+          payloadJson.isAcceptableOrUnknown(
+              data['payload_json']!, _payloadJsonMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tenantId, categoryId};
+  @override
+  UomCategoryCacheRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UomCategoryCacheRow(
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      categoryId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_id'])!,
+      code: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}code'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      sortOrder: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+      dimensionFamily: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}dimension_family'])!,
+      isSystem: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_system'])!,
+      enabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}enabled'])!,
+      payloadJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload_json'])!,
+    );
+  }
+
+  @override
+  $UomCategoriesCacheTable createAlias(String alias) {
+    return $UomCategoriesCacheTable(attachedDatabase, alias);
+  }
+}
+
+class UomCategoryCacheRow extends DataClass
+    implements Insertable<UomCategoryCacheRow> {
+  final String tenantId;
+  final String categoryId;
+  final String code;
+  final String name;
+  final int sortOrder;
+  final String dimensionFamily;
+  final bool isSystem;
+  final bool enabled;
+  final String payloadJson;
+  const UomCategoryCacheRow(
+      {required this.tenantId,
+      required this.categoryId,
+      required this.code,
+      required this.name,
+      required this.sortOrder,
+      required this.dimensionFamily,
+      required this.isSystem,
+      required this.enabled,
+      required this.payloadJson});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['category_id'] = Variable<String>(categoryId);
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['dimension_family'] = Variable<String>(dimensionFamily);
+    map['is_system'] = Variable<bool>(isSystem);
+    map['enabled'] = Variable<bool>(enabled);
+    map['payload_json'] = Variable<String>(payloadJson);
+    return map;
+  }
+
+  UomCategoriesCacheCompanion toCompanion(bool nullToAbsent) {
+    return UomCategoriesCacheCompanion(
+      tenantId: Value(tenantId),
+      categoryId: Value(categoryId),
+      code: Value(code),
+      name: Value(name),
+      sortOrder: Value(sortOrder),
+      dimensionFamily: Value(dimensionFamily),
+      isSystem: Value(isSystem),
+      enabled: Value(enabled),
+      payloadJson: Value(payloadJson),
+    );
+  }
+
+  factory UomCategoryCacheRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UomCategoryCacheRow(
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      dimensionFamily: serializer.fromJson<String>(json['dimensionFamily']),
+      isSystem: serializer.fromJson<bool>(json['isSystem']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tenantId': serializer.toJson<String>(tenantId),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'dimensionFamily': serializer.toJson<String>(dimensionFamily),
+      'isSystem': serializer.toJson<bool>(isSystem),
+      'enabled': serializer.toJson<bool>(enabled),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+    };
+  }
+
+  UomCategoryCacheRow copyWith(
+          {String? tenantId,
+          String? categoryId,
+          String? code,
+          String? name,
+          int? sortOrder,
+          String? dimensionFamily,
+          bool? isSystem,
+          bool? enabled,
+          String? payloadJson}) =>
+      UomCategoryCacheRow(
+        tenantId: tenantId ?? this.tenantId,
+        categoryId: categoryId ?? this.categoryId,
+        code: code ?? this.code,
+        name: name ?? this.name,
+        sortOrder: sortOrder ?? this.sortOrder,
+        dimensionFamily: dimensionFamily ?? this.dimensionFamily,
+        isSystem: isSystem ?? this.isSystem,
+        enabled: enabled ?? this.enabled,
+        payloadJson: payloadJson ?? this.payloadJson,
+      );
+  UomCategoryCacheRow copyWithCompanion(UomCategoriesCacheCompanion data) {
+    return UomCategoryCacheRow(
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      categoryId:
+          data.categoryId.present ? data.categoryId.value : this.categoryId,
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      dimensionFamily: data.dimensionFamily.present
+          ? data.dimensionFamily.value
+          : this.dimensionFamily,
+      isSystem: data.isSystem.present ? data.isSystem.value : this.isSystem,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      payloadJson:
+          data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UomCategoryCacheRow(')
+          ..write('tenantId: $tenantId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('dimensionFamily: $dimensionFamily, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('enabled: $enabled, ')
+          ..write('payloadJson: $payloadJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(tenantId, categoryId, code, name, sortOrder,
+      dimensionFamily, isSystem, enabled, payloadJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UomCategoryCacheRow &&
+          other.tenantId == this.tenantId &&
+          other.categoryId == this.categoryId &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.sortOrder == this.sortOrder &&
+          other.dimensionFamily == this.dimensionFamily &&
+          other.isSystem == this.isSystem &&
+          other.enabled == this.enabled &&
+          other.payloadJson == this.payloadJson);
+}
+
+class UomCategoriesCacheCompanion extends UpdateCompanion<UomCategoryCacheRow> {
+  final Value<String> tenantId;
+  final Value<String> categoryId;
+  final Value<String> code;
+  final Value<String> name;
+  final Value<int> sortOrder;
+  final Value<String> dimensionFamily;
+  final Value<bool> isSystem;
+  final Value<bool> enabled;
+  final Value<String> payloadJson;
+  final Value<int> rowid;
+  const UomCategoriesCacheCompanion({
+    this.tenantId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.dimensionFamily = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UomCategoriesCacheCompanion.insert({
+    required String tenantId,
+    required String categoryId,
+    required String code,
+    required String name,
+    this.sortOrder = const Value.absent(),
+    this.dimensionFamily = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : tenantId = Value(tenantId),
+        categoryId = Value(categoryId),
+        code = Value(code),
+        name = Value(name);
+  static Insertable<UomCategoryCacheRow> custom({
+    Expression<String>? tenantId,
+    Expression<String>? categoryId,
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<int>? sortOrder,
+    Expression<String>? dimensionFamily,
+    Expression<bool>? isSystem,
+    Expression<bool>? enabled,
+    Expression<String>? payloadJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (dimensionFamily != null) 'dimension_family': dimensionFamily,
+      if (isSystem != null) 'is_system': isSystem,
+      if (enabled != null) 'enabled': enabled,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UomCategoriesCacheCompanion copyWith(
+      {Value<String>? tenantId,
+      Value<String>? categoryId,
+      Value<String>? code,
+      Value<String>? name,
+      Value<int>? sortOrder,
+      Value<String>? dimensionFamily,
+      Value<bool>? isSystem,
+      Value<bool>? enabled,
+      Value<String>? payloadJson,
+      Value<int>? rowid}) {
+    return UomCategoriesCacheCompanion(
+      tenantId: tenantId ?? this.tenantId,
+      categoryId: categoryId ?? this.categoryId,
+      code: code ?? this.code,
+      name: name ?? this.name,
+      sortOrder: sortOrder ?? this.sortOrder,
+      dimensionFamily: dimensionFamily ?? this.dimensionFamily,
+      isSystem: isSystem ?? this.isSystem,
+      enabled: enabled ?? this.enabled,
+      payloadJson: payloadJson ?? this.payloadJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (dimensionFamily.present) {
+      map['dimension_family'] = Variable<String>(dimensionFamily.value);
+    }
+    if (isSystem.present) {
+      map['is_system'] = Variable<bool>(isSystem.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UomCategoriesCacheCompanion(')
+          ..write('tenantId: $tenantId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('dimensionFamily: $dimensionFamily, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('enabled: $enabled, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UomUnitsCacheTable extends UomUnitsCache
+    with TableInfo<$UomUnitsCacheTable, UomUnitCacheRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UomUnitsCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+      'unit_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _categoryIdMeta =
+      const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+      'category_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+      'code', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _abbreviationMeta =
+      const VerificationMeta('abbreviation');
+  @override
+  late final GeneratedColumn<String> abbreviation = GeneratedColumn<String>(
+      'abbreviation', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _displayNameMeta =
+      const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+      'display_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _displayAbbreviationMeta =
+      const VerificationMeta('displayAbbreviation');
+  @override
+  late final GeneratedColumn<String> displayAbbreviation =
+      GeneratedColumn<String>('display_abbreviation', aliasedName, false,
+          type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _enabledMeta =
+      const VerificationMeta('enabled');
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+      'enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("enabled" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _allowsFractionalMeta =
+      const VerificationMeta('allowsFractional');
+  @override
+  late final GeneratedColumn<bool> allowsFractional = GeneratedColumn<bool>(
+      'allows_fractional', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("allows_fractional" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _precisionMeta =
+      const VerificationMeta('precision');
+  @override
+  late final GeneratedColumn<int> precision = GeneratedColumn<int>(
+      'precision', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _dimensionCodeMeta =
+      const VerificationMeta('dimensionCode');
+  @override
+  late final GeneratedColumn<String> dimensionCode = GeneratedColumn<String>(
+      'dimension_code', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _unitTypeMeta =
+      const VerificationMeta('unitType');
+  @override
+  late final GeneratedColumn<String> unitType = GeneratedColumn<String>(
+      'unit_type', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('discrete'));
+  static const VerificationMeta _isSystemMeta =
+      const VerificationMeta('isSystem');
+  @override
+  late final GeneratedColumn<bool> isSystem = GeneratedColumn<bool>(
+      'is_system', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_system" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _ownerTenantIdMeta =
+      const VerificationMeta('ownerTenantId');
+  @override
+  late final GeneratedColumn<String> ownerTenantId = GeneratedColumn<String>(
+      'owner_tenant_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _categoryCodeMeta =
+      const VerificationMeta('categoryCode');
+  @override
+  late final GeneratedColumn<String> categoryCode = GeneratedColumn<String>(
+      'category_code', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _categoryNameMeta =
+      const VerificationMeta('categoryName');
+  @override
+  late final GeneratedColumn<String> categoryName = GeneratedColumn<String>(
+      'category_name', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _payloadJsonMeta =
+      const VerificationMeta('payloadJson');
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+      'payload_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('{}'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        tenantId,
+        unitId,
+        categoryId,
+        code,
+        name,
+        abbreviation,
+        displayName,
+        displayAbbreviation,
+        enabled,
+        allowsFractional,
+        precision,
+        dimensionCode,
+        unitType,
+        isSystem,
+        ownerTenantId,
+        isActive,
+        categoryCode,
+        categoryName,
+        payloadJson
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'uom_units_cache';
+  @override
+  VerificationContext validateIntegrity(Insertable<UomUnitCacheRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(_unitIdMeta,
+          unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta));
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+          _categoryIdMeta,
+          categoryId.isAcceptableOrUnknown(
+              data['category_id']!, _categoryIdMeta));
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+          _codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('abbreviation')) {
+      context.handle(
+          _abbreviationMeta,
+          abbreviation.isAcceptableOrUnknown(
+              data['abbreviation']!, _abbreviationMeta));
+    } else if (isInserting) {
+      context.missing(_abbreviationMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+          _displayNameMeta,
+          displayName.isAcceptableOrUnknown(
+              data['display_name']!, _displayNameMeta));
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('display_abbreviation')) {
+      context.handle(
+          _displayAbbreviationMeta,
+          displayAbbreviation.isAcceptableOrUnknown(
+              data['display_abbreviation']!, _displayAbbreviationMeta));
+    } else if (isInserting) {
+      context.missing(_displayAbbreviationMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(_enabledMeta,
+          enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta));
+    }
+    if (data.containsKey('allows_fractional')) {
+      context.handle(
+          _allowsFractionalMeta,
+          allowsFractional.isAcceptableOrUnknown(
+              data['allows_fractional']!, _allowsFractionalMeta));
+    }
+    if (data.containsKey('precision')) {
+      context.handle(_precisionMeta,
+          precision.isAcceptableOrUnknown(data['precision']!, _precisionMeta));
+    }
+    if (data.containsKey('dimension_code')) {
+      context.handle(
+          _dimensionCodeMeta,
+          dimensionCode.isAcceptableOrUnknown(
+              data['dimension_code']!, _dimensionCodeMeta));
+    }
+    if (data.containsKey('unit_type')) {
+      context.handle(_unitTypeMeta,
+          unitType.isAcceptableOrUnknown(data['unit_type']!, _unitTypeMeta));
+    }
+    if (data.containsKey('is_system')) {
+      context.handle(_isSystemMeta,
+          isSystem.isAcceptableOrUnknown(data['is_system']!, _isSystemMeta));
+    }
+    if (data.containsKey('owner_tenant_id')) {
+      context.handle(
+          _ownerTenantIdMeta,
+          ownerTenantId.isAcceptableOrUnknown(
+              data['owner_tenant_id']!, _ownerTenantIdMeta));
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    if (data.containsKey('category_code')) {
+      context.handle(
+          _categoryCodeMeta,
+          categoryCode.isAcceptableOrUnknown(
+              data['category_code']!, _categoryCodeMeta));
+    }
+    if (data.containsKey('category_name')) {
+      context.handle(
+          _categoryNameMeta,
+          categoryName.isAcceptableOrUnknown(
+              data['category_name']!, _categoryNameMeta));
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+          _payloadJsonMeta,
+          payloadJson.isAcceptableOrUnknown(
+              data['payload_json']!, _payloadJsonMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tenantId, unitId};
+  @override
+  UomUnitCacheRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UomUnitCacheRow(
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      unitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_id'])!,
+      categoryId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_id'])!,
+      code: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}code'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      abbreviation: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}abbreviation'])!,
+      displayName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}display_name'])!,
+      displayAbbreviation: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}display_abbreviation'])!,
+      enabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}enabled'])!,
+      allowsFractional: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}allows_fractional'])!,
+      precision: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}precision'])!,
+      dimensionCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}dimension_code'])!,
+      unitType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_type'])!,
+      isSystem: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_system'])!,
+      ownerTenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_tenant_id']),
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      categoryCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_code'])!,
+      categoryName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_name'])!,
+      payloadJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload_json'])!,
+    );
+  }
+
+  @override
+  $UomUnitsCacheTable createAlias(String alias) {
+    return $UomUnitsCacheTable(attachedDatabase, alias);
+  }
+}
+
+class UomUnitCacheRow extends DataClass implements Insertable<UomUnitCacheRow> {
+  final String tenantId;
+  final String unitId;
+  final String categoryId;
+  final String code;
+  final String name;
+  final String abbreviation;
+  final String displayName;
+  final String displayAbbreviation;
+  final bool enabled;
+  final bool allowsFractional;
+  final int precision;
+  final String dimensionCode;
+  final String unitType;
+  final bool isSystem;
+  final String? ownerTenantId;
+  final bool isActive;
+  final String categoryCode;
+  final String categoryName;
+  final String payloadJson;
+  const UomUnitCacheRow(
+      {required this.tenantId,
+      required this.unitId,
+      required this.categoryId,
+      required this.code,
+      required this.name,
+      required this.abbreviation,
+      required this.displayName,
+      required this.displayAbbreviation,
+      required this.enabled,
+      required this.allowsFractional,
+      required this.precision,
+      required this.dimensionCode,
+      required this.unitType,
+      required this.isSystem,
+      this.ownerTenantId,
+      required this.isActive,
+      required this.categoryCode,
+      required this.categoryName,
+      required this.payloadJson});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['unit_id'] = Variable<String>(unitId);
+    map['category_id'] = Variable<String>(categoryId);
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['abbreviation'] = Variable<String>(abbreviation);
+    map['display_name'] = Variable<String>(displayName);
+    map['display_abbreviation'] = Variable<String>(displayAbbreviation);
+    map['enabled'] = Variable<bool>(enabled);
+    map['allows_fractional'] = Variable<bool>(allowsFractional);
+    map['precision'] = Variable<int>(precision);
+    map['dimension_code'] = Variable<String>(dimensionCode);
+    map['unit_type'] = Variable<String>(unitType);
+    map['is_system'] = Variable<bool>(isSystem);
+    if (!nullToAbsent || ownerTenantId != null) {
+      map['owner_tenant_id'] = Variable<String>(ownerTenantId);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    map['category_code'] = Variable<String>(categoryCode);
+    map['category_name'] = Variable<String>(categoryName);
+    map['payload_json'] = Variable<String>(payloadJson);
+    return map;
+  }
+
+  UomUnitsCacheCompanion toCompanion(bool nullToAbsent) {
+    return UomUnitsCacheCompanion(
+      tenantId: Value(tenantId),
+      unitId: Value(unitId),
+      categoryId: Value(categoryId),
+      code: Value(code),
+      name: Value(name),
+      abbreviation: Value(abbreviation),
+      displayName: Value(displayName),
+      displayAbbreviation: Value(displayAbbreviation),
+      enabled: Value(enabled),
+      allowsFractional: Value(allowsFractional),
+      precision: Value(precision),
+      dimensionCode: Value(dimensionCode),
+      unitType: Value(unitType),
+      isSystem: Value(isSystem),
+      ownerTenantId: ownerTenantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerTenantId),
+      isActive: Value(isActive),
+      categoryCode: Value(categoryCode),
+      categoryName: Value(categoryName),
+      payloadJson: Value(payloadJson),
+    );
+  }
+
+  factory UomUnitCacheRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UomUnitCacheRow(
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      abbreviation: serializer.fromJson<String>(json['abbreviation']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      displayAbbreviation:
+          serializer.fromJson<String>(json['displayAbbreviation']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      allowsFractional: serializer.fromJson<bool>(json['allowsFractional']),
+      precision: serializer.fromJson<int>(json['precision']),
+      dimensionCode: serializer.fromJson<String>(json['dimensionCode']),
+      unitType: serializer.fromJson<String>(json['unitType']),
+      isSystem: serializer.fromJson<bool>(json['isSystem']),
+      ownerTenantId: serializer.fromJson<String?>(json['ownerTenantId']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      categoryCode: serializer.fromJson<String>(json['categoryCode']),
+      categoryName: serializer.fromJson<String>(json['categoryName']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tenantId': serializer.toJson<String>(tenantId),
+      'unitId': serializer.toJson<String>(unitId),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'abbreviation': serializer.toJson<String>(abbreviation),
+      'displayName': serializer.toJson<String>(displayName),
+      'displayAbbreviation': serializer.toJson<String>(displayAbbreviation),
+      'enabled': serializer.toJson<bool>(enabled),
+      'allowsFractional': serializer.toJson<bool>(allowsFractional),
+      'precision': serializer.toJson<int>(precision),
+      'dimensionCode': serializer.toJson<String>(dimensionCode),
+      'unitType': serializer.toJson<String>(unitType),
+      'isSystem': serializer.toJson<bool>(isSystem),
+      'ownerTenantId': serializer.toJson<String?>(ownerTenantId),
+      'isActive': serializer.toJson<bool>(isActive),
+      'categoryCode': serializer.toJson<String>(categoryCode),
+      'categoryName': serializer.toJson<String>(categoryName),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+    };
+  }
+
+  UomUnitCacheRow copyWith(
+          {String? tenantId,
+          String? unitId,
+          String? categoryId,
+          String? code,
+          String? name,
+          String? abbreviation,
+          String? displayName,
+          String? displayAbbreviation,
+          bool? enabled,
+          bool? allowsFractional,
+          int? precision,
+          String? dimensionCode,
+          String? unitType,
+          bool? isSystem,
+          Value<String?> ownerTenantId = const Value.absent(),
+          bool? isActive,
+          String? categoryCode,
+          String? categoryName,
+          String? payloadJson}) =>
+      UomUnitCacheRow(
+        tenantId: tenantId ?? this.tenantId,
+        unitId: unitId ?? this.unitId,
+        categoryId: categoryId ?? this.categoryId,
+        code: code ?? this.code,
+        name: name ?? this.name,
+        abbreviation: abbreviation ?? this.abbreviation,
+        displayName: displayName ?? this.displayName,
+        displayAbbreviation: displayAbbreviation ?? this.displayAbbreviation,
+        enabled: enabled ?? this.enabled,
+        allowsFractional: allowsFractional ?? this.allowsFractional,
+        precision: precision ?? this.precision,
+        dimensionCode: dimensionCode ?? this.dimensionCode,
+        unitType: unitType ?? this.unitType,
+        isSystem: isSystem ?? this.isSystem,
+        ownerTenantId:
+            ownerTenantId.present ? ownerTenantId.value : this.ownerTenantId,
+        isActive: isActive ?? this.isActive,
+        categoryCode: categoryCode ?? this.categoryCode,
+        categoryName: categoryName ?? this.categoryName,
+        payloadJson: payloadJson ?? this.payloadJson,
+      );
+  UomUnitCacheRow copyWithCompanion(UomUnitsCacheCompanion data) {
+    return UomUnitCacheRow(
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      categoryId:
+          data.categoryId.present ? data.categoryId.value : this.categoryId,
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      abbreviation: data.abbreviation.present
+          ? data.abbreviation.value
+          : this.abbreviation,
+      displayName:
+          data.displayName.present ? data.displayName.value : this.displayName,
+      displayAbbreviation: data.displayAbbreviation.present
+          ? data.displayAbbreviation.value
+          : this.displayAbbreviation,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      allowsFractional: data.allowsFractional.present
+          ? data.allowsFractional.value
+          : this.allowsFractional,
+      precision: data.precision.present ? data.precision.value : this.precision,
+      dimensionCode: data.dimensionCode.present
+          ? data.dimensionCode.value
+          : this.dimensionCode,
+      unitType: data.unitType.present ? data.unitType.value : this.unitType,
+      isSystem: data.isSystem.present ? data.isSystem.value : this.isSystem,
+      ownerTenantId: data.ownerTenantId.present
+          ? data.ownerTenantId.value
+          : this.ownerTenantId,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      categoryCode: data.categoryCode.present
+          ? data.categoryCode.value
+          : this.categoryCode,
+      categoryName: data.categoryName.present
+          ? data.categoryName.value
+          : this.categoryName,
+      payloadJson:
+          data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UomUnitCacheRow(')
+          ..write('tenantId: $tenantId, ')
+          ..write('unitId: $unitId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('abbreviation: $abbreviation, ')
+          ..write('displayName: $displayName, ')
+          ..write('displayAbbreviation: $displayAbbreviation, ')
+          ..write('enabled: $enabled, ')
+          ..write('allowsFractional: $allowsFractional, ')
+          ..write('precision: $precision, ')
+          ..write('dimensionCode: $dimensionCode, ')
+          ..write('unitType: $unitType, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('ownerTenantId: $ownerTenantId, ')
+          ..write('isActive: $isActive, ')
+          ..write('categoryCode: $categoryCode, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('payloadJson: $payloadJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      tenantId,
+      unitId,
+      categoryId,
+      code,
+      name,
+      abbreviation,
+      displayName,
+      displayAbbreviation,
+      enabled,
+      allowsFractional,
+      precision,
+      dimensionCode,
+      unitType,
+      isSystem,
+      ownerTenantId,
+      isActive,
+      categoryCode,
+      categoryName,
+      payloadJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UomUnitCacheRow &&
+          other.tenantId == this.tenantId &&
+          other.unitId == this.unitId &&
+          other.categoryId == this.categoryId &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.abbreviation == this.abbreviation &&
+          other.displayName == this.displayName &&
+          other.displayAbbreviation == this.displayAbbreviation &&
+          other.enabled == this.enabled &&
+          other.allowsFractional == this.allowsFractional &&
+          other.precision == this.precision &&
+          other.dimensionCode == this.dimensionCode &&
+          other.unitType == this.unitType &&
+          other.isSystem == this.isSystem &&
+          other.ownerTenantId == this.ownerTenantId &&
+          other.isActive == this.isActive &&
+          other.categoryCode == this.categoryCode &&
+          other.categoryName == this.categoryName &&
+          other.payloadJson == this.payloadJson);
+}
+
+class UomUnitsCacheCompanion extends UpdateCompanion<UomUnitCacheRow> {
+  final Value<String> tenantId;
+  final Value<String> unitId;
+  final Value<String> categoryId;
+  final Value<String> code;
+  final Value<String> name;
+  final Value<String> abbreviation;
+  final Value<String> displayName;
+  final Value<String> displayAbbreviation;
+  final Value<bool> enabled;
+  final Value<bool> allowsFractional;
+  final Value<int> precision;
+  final Value<String> dimensionCode;
+  final Value<String> unitType;
+  final Value<bool> isSystem;
+  final Value<String?> ownerTenantId;
+  final Value<bool> isActive;
+  final Value<String> categoryCode;
+  final Value<String> categoryName;
+  final Value<String> payloadJson;
+  final Value<int> rowid;
+  const UomUnitsCacheCompanion({
+    this.tenantId = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.abbreviation = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.displayAbbreviation = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.allowsFractional = const Value.absent(),
+    this.precision = const Value.absent(),
+    this.dimensionCode = const Value.absent(),
+    this.unitType = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    this.ownerTenantId = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.categoryCode = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UomUnitsCacheCompanion.insert({
+    required String tenantId,
+    required String unitId,
+    required String categoryId,
+    required String code,
+    required String name,
+    required String abbreviation,
+    required String displayName,
+    required String displayAbbreviation,
+    this.enabled = const Value.absent(),
+    this.allowsFractional = const Value.absent(),
+    this.precision = const Value.absent(),
+    this.dimensionCode = const Value.absent(),
+    this.unitType = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    this.ownerTenantId = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.categoryCode = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : tenantId = Value(tenantId),
+        unitId = Value(unitId),
+        categoryId = Value(categoryId),
+        code = Value(code),
+        name = Value(name),
+        abbreviation = Value(abbreviation),
+        displayName = Value(displayName),
+        displayAbbreviation = Value(displayAbbreviation);
+  static Insertable<UomUnitCacheRow> custom({
+    Expression<String>? tenantId,
+    Expression<String>? unitId,
+    Expression<String>? categoryId,
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? abbreviation,
+    Expression<String>? displayName,
+    Expression<String>? displayAbbreviation,
+    Expression<bool>? enabled,
+    Expression<bool>? allowsFractional,
+    Expression<int>? precision,
+    Expression<String>? dimensionCode,
+    Expression<String>? unitType,
+    Expression<bool>? isSystem,
+    Expression<String>? ownerTenantId,
+    Expression<bool>? isActive,
+    Expression<String>? categoryCode,
+    Expression<String>? categoryName,
+    Expression<String>? payloadJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (unitId != null) 'unit_id': unitId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (abbreviation != null) 'abbreviation': abbreviation,
+      if (displayName != null) 'display_name': displayName,
+      if (displayAbbreviation != null)
+        'display_abbreviation': displayAbbreviation,
+      if (enabled != null) 'enabled': enabled,
+      if (allowsFractional != null) 'allows_fractional': allowsFractional,
+      if (precision != null) 'precision': precision,
+      if (dimensionCode != null) 'dimension_code': dimensionCode,
+      if (unitType != null) 'unit_type': unitType,
+      if (isSystem != null) 'is_system': isSystem,
+      if (ownerTenantId != null) 'owner_tenant_id': ownerTenantId,
+      if (isActive != null) 'is_active': isActive,
+      if (categoryCode != null) 'category_code': categoryCode,
+      if (categoryName != null) 'category_name': categoryName,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UomUnitsCacheCompanion copyWith(
+      {Value<String>? tenantId,
+      Value<String>? unitId,
+      Value<String>? categoryId,
+      Value<String>? code,
+      Value<String>? name,
+      Value<String>? abbreviation,
+      Value<String>? displayName,
+      Value<String>? displayAbbreviation,
+      Value<bool>? enabled,
+      Value<bool>? allowsFractional,
+      Value<int>? precision,
+      Value<String>? dimensionCode,
+      Value<String>? unitType,
+      Value<bool>? isSystem,
+      Value<String?>? ownerTenantId,
+      Value<bool>? isActive,
+      Value<String>? categoryCode,
+      Value<String>? categoryName,
+      Value<String>? payloadJson,
+      Value<int>? rowid}) {
+    return UomUnitsCacheCompanion(
+      tenantId: tenantId ?? this.tenantId,
+      unitId: unitId ?? this.unitId,
+      categoryId: categoryId ?? this.categoryId,
+      code: code ?? this.code,
+      name: name ?? this.name,
+      abbreviation: abbreviation ?? this.abbreviation,
+      displayName: displayName ?? this.displayName,
+      displayAbbreviation: displayAbbreviation ?? this.displayAbbreviation,
+      enabled: enabled ?? this.enabled,
+      allowsFractional: allowsFractional ?? this.allowsFractional,
+      precision: precision ?? this.precision,
+      dimensionCode: dimensionCode ?? this.dimensionCode,
+      unitType: unitType ?? this.unitType,
+      isSystem: isSystem ?? this.isSystem,
+      ownerTenantId: ownerTenantId ?? this.ownerTenantId,
+      isActive: isActive ?? this.isActive,
+      categoryCode: categoryCode ?? this.categoryCode,
+      categoryName: categoryName ?? this.categoryName,
+      payloadJson: payloadJson ?? this.payloadJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (abbreviation.present) {
+      map['abbreviation'] = Variable<String>(abbreviation.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (displayAbbreviation.present) {
+      map['display_abbreviation'] = Variable<String>(displayAbbreviation.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (allowsFractional.present) {
+      map['allows_fractional'] = Variable<bool>(allowsFractional.value);
+    }
+    if (precision.present) {
+      map['precision'] = Variable<int>(precision.value);
+    }
+    if (dimensionCode.present) {
+      map['dimension_code'] = Variable<String>(dimensionCode.value);
+    }
+    if (unitType.present) {
+      map['unit_type'] = Variable<String>(unitType.value);
+    }
+    if (isSystem.present) {
+      map['is_system'] = Variable<bool>(isSystem.value);
+    }
+    if (ownerTenantId.present) {
+      map['owner_tenant_id'] = Variable<String>(ownerTenantId.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (categoryCode.present) {
+      map['category_code'] = Variable<String>(categoryCode.value);
+    }
+    if (categoryName.present) {
+      map['category_name'] = Variable<String>(categoryName.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UomUnitsCacheCompanion(')
+          ..write('tenantId: $tenantId, ')
+          ..write('unitId: $unitId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('abbreviation: $abbreviation, ')
+          ..write('displayName: $displayName, ')
+          ..write('displayAbbreviation: $displayAbbreviation, ')
+          ..write('enabled: $enabled, ')
+          ..write('allowsFractional: $allowsFractional, ')
+          ..write('precision: $precision, ')
+          ..write('dimensionCode: $dimensionCode, ')
+          ..write('unitType: $unitType, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('ownerTenantId: $ownerTenantId, ')
+          ..write('isActive: $isActive, ')
+          ..write('categoryCode: $categoryCode, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductUomProfilesTable extends ProductUomProfiles
+    with TableInfo<$ProductUomProfilesTable, ProductUomProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductUomProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<int> itemId = GeneratedColumn<int>(
+      'item_id', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _enabledMeta =
+      const VerificationMeta('enabled');
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+      'enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("enabled" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _categoryIdMeta =
+      const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+      'category_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _categoryCodeMeta =
+      const VerificationMeta('categoryCode');
+  @override
+  late final GeneratedColumn<String> categoryCode = GeneratedColumn<String>(
+      'category_code', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _categoryNameMeta =
+      const VerificationMeta('categoryName');
+  @override
+  late final GeneratedColumn<String> categoryName = GeneratedColumn<String>(
+      'category_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _categoryDimensionFamilyMeta =
+      const VerificationMeta('categoryDimensionFamily');
+  @override
+  late final GeneratedColumn<String> categoryDimensionFamily =
+      GeneratedColumn<String>('category_dimension_family', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _baseUnitIdMeta =
+      const VerificationMeta('baseUnitId');
+  @override
+  late final GeneratedColumn<String> baseUnitId = GeneratedColumn<String>(
+      'base_unit_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _baseUnitCodeMeta =
+      const VerificationMeta('baseUnitCode');
+  @override
+  late final GeneratedColumn<String> baseUnitCode = GeneratedColumn<String>(
+      'base_unit_code', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _baseUnitNameMeta =
+      const VerificationMeta('baseUnitName');
+  @override
+  late final GeneratedColumn<String> baseUnitName = GeneratedColumn<String>(
+      'base_unit_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _baseUnitAbbreviationMeta =
+      const VerificationMeta('baseUnitAbbreviation');
+  @override
+  late final GeneratedColumn<String> baseUnitAbbreviation =
+      GeneratedColumn<String>('base_unit_abbreviation', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _baseDimensionCodeMeta =
+      const VerificationMeta('baseDimensionCode');
+  @override
+  late final GeneratedColumn<String> baseDimensionCode =
+      GeneratedColumn<String>('base_dimension_code', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _stockQtyBaseMeta =
+      const VerificationMeta('stockQtyBase');
+  @override
+  late final GeneratedColumn<String> stockQtyBase = GeneratedColumn<String>(
+      'stock_qty_base', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _minStockQtyBaseMeta =
+      const VerificationMeta('minStockQtyBase');
+  @override
+  late final GeneratedColumn<String> minStockQtyBase = GeneratedColumn<String>(
+      'min_stock_qty_base', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _allowsFractionalSellingMeta =
+      const VerificationMeta('allowsFractionalSelling');
+  @override
+  late final GeneratedColumn<bool> allowsFractionalSelling =
+      GeneratedColumn<bool>('allows_fractional_selling', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: false,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'CHECK ("allows_fractional_selling" IN (0, 1))'),
+          defaultValue: const Constant(false));
+  static const VerificationMeta _minSellQtyMeta =
+      const VerificationMeta('minSellQty');
+  @override
+  late final GeneratedColumn<String> minSellQty = GeneratedColumn<String>(
+      'min_sell_qty', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _precisionMeta =
+      const VerificationMeta('precision');
+  @override
+  late final GeneratedColumn<int> precision = GeneratedColumn<int>(
+      'precision', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _profileVersionMeta =
+      const VerificationMeta('profileVersion');
+  @override
+  late final GeneratedColumn<int> profileVersion = GeneratedColumn<int>(
+      'profile_version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStateMeta =
+      const VerificationMeta('syncState');
+  @override
+  late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
+      'sync_state', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending_cloud'));
+  static const VerificationMeta _pendingCloudSyncMeta =
+      const VerificationMeta('pendingCloudSync');
+  @override
+  late final GeneratedColumn<bool> pendingCloudSync = GeneratedColumn<bool>(
+      'pending_cloud_sync', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("pending_cloud_sync" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+      'note', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        itemId,
+        tenantId,
+        enabled,
+        categoryId,
+        categoryCode,
+        categoryName,
+        categoryDimensionFamily,
+        baseUnitId,
+        baseUnitCode,
+        baseUnitName,
+        baseUnitAbbreviation,
+        baseDimensionCode,
+        stockQtyBase,
+        minStockQtyBase,
+        allowsFractionalSelling,
+        minSellQty,
+        precision,
+        profileVersion,
+        syncState,
+        pendingCloudSync,
+        createdAt,
+        updatedAt,
+        note
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_uom_profiles';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProductUomProfileRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(_itemIdMeta,
+          itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta));
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(_enabledMeta,
+          enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta));
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+          _categoryIdMeta,
+          categoryId.isAcceptableOrUnknown(
+              data['category_id']!, _categoryIdMeta));
+    }
+    if (data.containsKey('category_code')) {
+      context.handle(
+          _categoryCodeMeta,
+          categoryCode.isAcceptableOrUnknown(
+              data['category_code']!, _categoryCodeMeta));
+    }
+    if (data.containsKey('category_name')) {
+      context.handle(
+          _categoryNameMeta,
+          categoryName.isAcceptableOrUnknown(
+              data['category_name']!, _categoryNameMeta));
+    }
+    if (data.containsKey('category_dimension_family')) {
+      context.handle(
+          _categoryDimensionFamilyMeta,
+          categoryDimensionFamily.isAcceptableOrUnknown(
+              data['category_dimension_family']!,
+              _categoryDimensionFamilyMeta));
+    }
+    if (data.containsKey('base_unit_id')) {
+      context.handle(
+          _baseUnitIdMeta,
+          baseUnitId.isAcceptableOrUnknown(
+              data['base_unit_id']!, _baseUnitIdMeta));
+    }
+    if (data.containsKey('base_unit_code')) {
+      context.handle(
+          _baseUnitCodeMeta,
+          baseUnitCode.isAcceptableOrUnknown(
+              data['base_unit_code']!, _baseUnitCodeMeta));
+    }
+    if (data.containsKey('base_unit_name')) {
+      context.handle(
+          _baseUnitNameMeta,
+          baseUnitName.isAcceptableOrUnknown(
+              data['base_unit_name']!, _baseUnitNameMeta));
+    }
+    if (data.containsKey('base_unit_abbreviation')) {
+      context.handle(
+          _baseUnitAbbreviationMeta,
+          baseUnitAbbreviation.isAcceptableOrUnknown(
+              data['base_unit_abbreviation']!, _baseUnitAbbreviationMeta));
+    }
+    if (data.containsKey('base_dimension_code')) {
+      context.handle(
+          _baseDimensionCodeMeta,
+          baseDimensionCode.isAcceptableOrUnknown(
+              data['base_dimension_code']!, _baseDimensionCodeMeta));
+    }
+    if (data.containsKey('stock_qty_base')) {
+      context.handle(
+          _stockQtyBaseMeta,
+          stockQtyBase.isAcceptableOrUnknown(
+              data['stock_qty_base']!, _stockQtyBaseMeta));
+    }
+    if (data.containsKey('min_stock_qty_base')) {
+      context.handle(
+          _minStockQtyBaseMeta,
+          minStockQtyBase.isAcceptableOrUnknown(
+              data['min_stock_qty_base']!, _minStockQtyBaseMeta));
+    }
+    if (data.containsKey('allows_fractional_selling')) {
+      context.handle(
+          _allowsFractionalSellingMeta,
+          allowsFractionalSelling.isAcceptableOrUnknown(
+              data['allows_fractional_selling']!,
+              _allowsFractionalSellingMeta));
+    }
+    if (data.containsKey('min_sell_qty')) {
+      context.handle(
+          _minSellQtyMeta,
+          minSellQty.isAcceptableOrUnknown(
+              data['min_sell_qty']!, _minSellQtyMeta));
+    }
+    if (data.containsKey('precision')) {
+      context.handle(_precisionMeta,
+          precision.isAcceptableOrUnknown(data['precision']!, _precisionMeta));
+    }
+    if (data.containsKey('profile_version')) {
+      context.handle(
+          _profileVersionMeta,
+          profileVersion.isAcceptableOrUnknown(
+              data['profile_version']!, _profileVersionMeta));
+    }
+    if (data.containsKey('sync_state')) {
+      context.handle(_syncStateMeta,
+          syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta));
+    }
+    if (data.containsKey('pending_cloud_sync')) {
+      context.handle(
+          _pendingCloudSyncMeta,
+          pendingCloudSync.isAcceptableOrUnknown(
+              data['pending_cloud_sync']!, _pendingCloudSyncMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tenantId, itemId};
+  @override
+  ProductUomProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductUomProfileRow(
+      itemId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}item_id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      enabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}enabled'])!,
+      categoryId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_id']),
+      categoryCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_code']),
+      categoryName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category_name']),
+      categoryDimensionFamily: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}category_dimension_family']),
+      baseUnitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_unit_id']),
+      baseUnitCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_unit_code']),
+      baseUnitName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_unit_name']),
+      baseUnitAbbreviation: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}base_unit_abbreviation']),
+      baseDimensionCode: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}base_dimension_code']),
+      stockQtyBase: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}stock_qty_base']),
+      minStockQtyBase: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}min_stock_qty_base']),
+      allowsFractionalSelling: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool,
+          data['${effectivePrefix}allows_fractional_selling'])!,
+      minSellQty: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}min_sell_qty']),
+      precision: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}precision'])!,
+      profileVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}profile_version'])!,
+      syncState: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_state'])!,
+      pendingCloudSync: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}pending_cloud_sync'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      note: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note']),
+    );
+  }
+
+  @override
+  $ProductUomProfilesTable createAlias(String alias) {
+    return $ProductUomProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class ProductUomProfileRow extends DataClass
+    implements Insertable<ProductUomProfileRow> {
+  final int itemId;
+  final String tenantId;
+  final bool enabled;
+  final String? categoryId;
+  final String? categoryCode;
+  final String? categoryName;
+  final String? categoryDimensionFamily;
+  final String? baseUnitId;
+  final String? baseUnitCode;
+  final String? baseUnitName;
+  final String? baseUnitAbbreviation;
+  final String? baseDimensionCode;
+
+  /// Exact base-unit stock (TEXT decimal). Never dual-written as float into items.stock_qty.
+  final String? stockQtyBase;
+  final String? minStockQtyBase;
+  final bool allowsFractionalSelling;
+  final String? minSellQty;
+  final int precision;
+  final int profileVersion;
+
+  /// pending_cloud | synced | error
+  final String syncState;
+  final bool pendingCloudSync;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String? note;
+  const ProductUomProfileRow(
+      {required this.itemId,
+      required this.tenantId,
+      required this.enabled,
+      this.categoryId,
+      this.categoryCode,
+      this.categoryName,
+      this.categoryDimensionFamily,
+      this.baseUnitId,
+      this.baseUnitCode,
+      this.baseUnitName,
+      this.baseUnitAbbreviation,
+      this.baseDimensionCode,
+      this.stockQtyBase,
+      this.minStockQtyBase,
+      required this.allowsFractionalSelling,
+      this.minSellQty,
+      required this.precision,
+      required this.profileVersion,
+      required this.syncState,
+      required this.pendingCloudSync,
+      required this.createdAt,
+      required this.updatedAt,
+      this.note});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<int>(itemId);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['enabled'] = Variable<bool>(enabled);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || categoryCode != null) {
+      map['category_code'] = Variable<String>(categoryCode);
+    }
+    if (!nullToAbsent || categoryName != null) {
+      map['category_name'] = Variable<String>(categoryName);
+    }
+    if (!nullToAbsent || categoryDimensionFamily != null) {
+      map['category_dimension_family'] =
+          Variable<String>(categoryDimensionFamily);
+    }
+    if (!nullToAbsent || baseUnitId != null) {
+      map['base_unit_id'] = Variable<String>(baseUnitId);
+    }
+    if (!nullToAbsent || baseUnitCode != null) {
+      map['base_unit_code'] = Variable<String>(baseUnitCode);
+    }
+    if (!nullToAbsent || baseUnitName != null) {
+      map['base_unit_name'] = Variable<String>(baseUnitName);
+    }
+    if (!nullToAbsent || baseUnitAbbreviation != null) {
+      map['base_unit_abbreviation'] = Variable<String>(baseUnitAbbreviation);
+    }
+    if (!nullToAbsent || baseDimensionCode != null) {
+      map['base_dimension_code'] = Variable<String>(baseDimensionCode);
+    }
+    if (!nullToAbsent || stockQtyBase != null) {
+      map['stock_qty_base'] = Variable<String>(stockQtyBase);
+    }
+    if (!nullToAbsent || minStockQtyBase != null) {
+      map['min_stock_qty_base'] = Variable<String>(minStockQtyBase);
+    }
+    map['allows_fractional_selling'] = Variable<bool>(allowsFractionalSelling);
+    if (!nullToAbsent || minSellQty != null) {
+      map['min_sell_qty'] = Variable<String>(minSellQty);
+    }
+    map['precision'] = Variable<int>(precision);
+    map['profile_version'] = Variable<int>(profileVersion);
+    map['sync_state'] = Variable<String>(syncState);
+    map['pending_cloud_sync'] = Variable<bool>(pendingCloudSync);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  ProductUomProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ProductUomProfilesCompanion(
+      itemId: Value(itemId),
+      tenantId: Value(tenantId),
+      enabled: Value(enabled),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      categoryCode: categoryCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryCode),
+      categoryName: categoryName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryName),
+      categoryDimensionFamily: categoryDimensionFamily == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryDimensionFamily),
+      baseUnitId: baseUnitId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseUnitId),
+      baseUnitCode: baseUnitCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseUnitCode),
+      baseUnitName: baseUnitName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseUnitName),
+      baseUnitAbbreviation: baseUnitAbbreviation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseUnitAbbreviation),
+      baseDimensionCode: baseDimensionCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseDimensionCode),
+      stockQtyBase: stockQtyBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stockQtyBase),
+      minStockQtyBase: minStockQtyBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minStockQtyBase),
+      allowsFractionalSelling: Value(allowsFractionalSelling),
+      minSellQty: minSellQty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minSellQty),
+      precision: Value(precision),
+      profileVersion: Value(profileVersion),
+      syncState: Value(syncState),
+      pendingCloudSync: Value(pendingCloudSync),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory ProductUomProfileRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductUomProfileRow(
+      itemId: serializer.fromJson<int>(json['itemId']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      categoryCode: serializer.fromJson<String?>(json['categoryCode']),
+      categoryName: serializer.fromJson<String?>(json['categoryName']),
+      categoryDimensionFamily:
+          serializer.fromJson<String?>(json['categoryDimensionFamily']),
+      baseUnitId: serializer.fromJson<String?>(json['baseUnitId']),
+      baseUnitCode: serializer.fromJson<String?>(json['baseUnitCode']),
+      baseUnitName: serializer.fromJson<String?>(json['baseUnitName']),
+      baseUnitAbbreviation:
+          serializer.fromJson<String?>(json['baseUnitAbbreviation']),
+      baseDimensionCode:
+          serializer.fromJson<String?>(json['baseDimensionCode']),
+      stockQtyBase: serializer.fromJson<String?>(json['stockQtyBase']),
+      minStockQtyBase: serializer.fromJson<String?>(json['minStockQtyBase']),
+      allowsFractionalSelling:
+          serializer.fromJson<bool>(json['allowsFractionalSelling']),
+      minSellQty: serializer.fromJson<String?>(json['minSellQty']),
+      precision: serializer.fromJson<int>(json['precision']),
+      profileVersion: serializer.fromJson<int>(json['profileVersion']),
+      syncState: serializer.fromJson<String>(json['syncState']),
+      pendingCloudSync: serializer.fromJson<bool>(json['pendingCloudSync']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<int>(itemId),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'enabled': serializer.toJson<bool>(enabled),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'categoryCode': serializer.toJson<String?>(categoryCode),
+      'categoryName': serializer.toJson<String?>(categoryName),
+      'categoryDimensionFamily':
+          serializer.toJson<String?>(categoryDimensionFamily),
+      'baseUnitId': serializer.toJson<String?>(baseUnitId),
+      'baseUnitCode': serializer.toJson<String?>(baseUnitCode),
+      'baseUnitName': serializer.toJson<String?>(baseUnitName),
+      'baseUnitAbbreviation': serializer.toJson<String?>(baseUnitAbbreviation),
+      'baseDimensionCode': serializer.toJson<String?>(baseDimensionCode),
+      'stockQtyBase': serializer.toJson<String?>(stockQtyBase),
+      'minStockQtyBase': serializer.toJson<String?>(minStockQtyBase),
+      'allowsFractionalSelling':
+          serializer.toJson<bool>(allowsFractionalSelling),
+      'minSellQty': serializer.toJson<String?>(minSellQty),
+      'precision': serializer.toJson<int>(precision),
+      'profileVersion': serializer.toJson<int>(profileVersion),
+      'syncState': serializer.toJson<String>(syncState),
+      'pendingCloudSync': serializer.toJson<bool>(pendingCloudSync),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  ProductUomProfileRow copyWith(
+          {int? itemId,
+          String? tenantId,
+          bool? enabled,
+          Value<String?> categoryId = const Value.absent(),
+          Value<String?> categoryCode = const Value.absent(),
+          Value<String?> categoryName = const Value.absent(),
+          Value<String?> categoryDimensionFamily = const Value.absent(),
+          Value<String?> baseUnitId = const Value.absent(),
+          Value<String?> baseUnitCode = const Value.absent(),
+          Value<String?> baseUnitName = const Value.absent(),
+          Value<String?> baseUnitAbbreviation = const Value.absent(),
+          Value<String?> baseDimensionCode = const Value.absent(),
+          Value<String?> stockQtyBase = const Value.absent(),
+          Value<String?> minStockQtyBase = const Value.absent(),
+          bool? allowsFractionalSelling,
+          Value<String?> minSellQty = const Value.absent(),
+          int? precision,
+          int? profileVersion,
+          String? syncState,
+          bool? pendingCloudSync,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<String?> note = const Value.absent()}) =>
+      ProductUomProfileRow(
+        itemId: itemId ?? this.itemId,
+        tenantId: tenantId ?? this.tenantId,
+        enabled: enabled ?? this.enabled,
+        categoryId: categoryId.present ? categoryId.value : this.categoryId,
+        categoryCode:
+            categoryCode.present ? categoryCode.value : this.categoryCode,
+        categoryName:
+            categoryName.present ? categoryName.value : this.categoryName,
+        categoryDimensionFamily: categoryDimensionFamily.present
+            ? categoryDimensionFamily.value
+            : this.categoryDimensionFamily,
+        baseUnitId: baseUnitId.present ? baseUnitId.value : this.baseUnitId,
+        baseUnitCode:
+            baseUnitCode.present ? baseUnitCode.value : this.baseUnitCode,
+        baseUnitName:
+            baseUnitName.present ? baseUnitName.value : this.baseUnitName,
+        baseUnitAbbreviation: baseUnitAbbreviation.present
+            ? baseUnitAbbreviation.value
+            : this.baseUnitAbbreviation,
+        baseDimensionCode: baseDimensionCode.present
+            ? baseDimensionCode.value
+            : this.baseDimensionCode,
+        stockQtyBase:
+            stockQtyBase.present ? stockQtyBase.value : this.stockQtyBase,
+        minStockQtyBase: minStockQtyBase.present
+            ? minStockQtyBase.value
+            : this.minStockQtyBase,
+        allowsFractionalSelling:
+            allowsFractionalSelling ?? this.allowsFractionalSelling,
+        minSellQty: minSellQty.present ? minSellQty.value : this.minSellQty,
+        precision: precision ?? this.precision,
+        profileVersion: profileVersion ?? this.profileVersion,
+        syncState: syncState ?? this.syncState,
+        pendingCloudSync: pendingCloudSync ?? this.pendingCloudSync,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        note: note.present ? note.value : this.note,
+      );
+  ProductUomProfileRow copyWithCompanion(ProductUomProfilesCompanion data) {
+    return ProductUomProfileRow(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      categoryId:
+          data.categoryId.present ? data.categoryId.value : this.categoryId,
+      categoryCode: data.categoryCode.present
+          ? data.categoryCode.value
+          : this.categoryCode,
+      categoryName: data.categoryName.present
+          ? data.categoryName.value
+          : this.categoryName,
+      categoryDimensionFamily: data.categoryDimensionFamily.present
+          ? data.categoryDimensionFamily.value
+          : this.categoryDimensionFamily,
+      baseUnitId:
+          data.baseUnitId.present ? data.baseUnitId.value : this.baseUnitId,
+      baseUnitCode: data.baseUnitCode.present
+          ? data.baseUnitCode.value
+          : this.baseUnitCode,
+      baseUnitName: data.baseUnitName.present
+          ? data.baseUnitName.value
+          : this.baseUnitName,
+      baseUnitAbbreviation: data.baseUnitAbbreviation.present
+          ? data.baseUnitAbbreviation.value
+          : this.baseUnitAbbreviation,
+      baseDimensionCode: data.baseDimensionCode.present
+          ? data.baseDimensionCode.value
+          : this.baseDimensionCode,
+      stockQtyBase: data.stockQtyBase.present
+          ? data.stockQtyBase.value
+          : this.stockQtyBase,
+      minStockQtyBase: data.minStockQtyBase.present
+          ? data.minStockQtyBase.value
+          : this.minStockQtyBase,
+      allowsFractionalSelling: data.allowsFractionalSelling.present
+          ? data.allowsFractionalSelling.value
+          : this.allowsFractionalSelling,
+      minSellQty:
+          data.minSellQty.present ? data.minSellQty.value : this.minSellQty,
+      precision: data.precision.present ? data.precision.value : this.precision,
+      profileVersion: data.profileVersion.present
+          ? data.profileVersion.value
+          : this.profileVersion,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      pendingCloudSync: data.pendingCloudSync.present
+          ? data.pendingCloudSync.value
+          : this.pendingCloudSync,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductUomProfileRow(')
+          ..write('itemId: $itemId, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('enabled: $enabled, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryCode: $categoryCode, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('categoryDimensionFamily: $categoryDimensionFamily, ')
+          ..write('baseUnitId: $baseUnitId, ')
+          ..write('baseUnitCode: $baseUnitCode, ')
+          ..write('baseUnitName: $baseUnitName, ')
+          ..write('baseUnitAbbreviation: $baseUnitAbbreviation, ')
+          ..write('baseDimensionCode: $baseDimensionCode, ')
+          ..write('stockQtyBase: $stockQtyBase, ')
+          ..write('minStockQtyBase: $minStockQtyBase, ')
+          ..write('allowsFractionalSelling: $allowsFractionalSelling, ')
+          ..write('minSellQty: $minSellQty, ')
+          ..write('precision: $precision, ')
+          ..write('profileVersion: $profileVersion, ')
+          ..write('syncState: $syncState, ')
+          ..write('pendingCloudSync: $pendingCloudSync, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+        itemId,
+        tenantId,
+        enabled,
+        categoryId,
+        categoryCode,
+        categoryName,
+        categoryDimensionFamily,
+        baseUnitId,
+        baseUnitCode,
+        baseUnitName,
+        baseUnitAbbreviation,
+        baseDimensionCode,
+        stockQtyBase,
+        minStockQtyBase,
+        allowsFractionalSelling,
+        minSellQty,
+        precision,
+        profileVersion,
+        syncState,
+        pendingCloudSync,
+        createdAt,
+        updatedAt,
+        note
+      ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductUomProfileRow &&
+          other.itemId == this.itemId &&
+          other.tenantId == this.tenantId &&
+          other.enabled == this.enabled &&
+          other.categoryId == this.categoryId &&
+          other.categoryCode == this.categoryCode &&
+          other.categoryName == this.categoryName &&
+          other.categoryDimensionFamily == this.categoryDimensionFamily &&
+          other.baseUnitId == this.baseUnitId &&
+          other.baseUnitCode == this.baseUnitCode &&
+          other.baseUnitName == this.baseUnitName &&
+          other.baseUnitAbbreviation == this.baseUnitAbbreviation &&
+          other.baseDimensionCode == this.baseDimensionCode &&
+          other.stockQtyBase == this.stockQtyBase &&
+          other.minStockQtyBase == this.minStockQtyBase &&
+          other.allowsFractionalSelling == this.allowsFractionalSelling &&
+          other.minSellQty == this.minSellQty &&
+          other.precision == this.precision &&
+          other.profileVersion == this.profileVersion &&
+          other.syncState == this.syncState &&
+          other.pendingCloudSync == this.pendingCloudSync &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.note == this.note);
+}
+
+class ProductUomProfilesCompanion
+    extends UpdateCompanion<ProductUomProfileRow> {
+  final Value<int> itemId;
+  final Value<String> tenantId;
+  final Value<bool> enabled;
+  final Value<String?> categoryId;
+  final Value<String?> categoryCode;
+  final Value<String?> categoryName;
+  final Value<String?> categoryDimensionFamily;
+  final Value<String?> baseUnitId;
+  final Value<String?> baseUnitCode;
+  final Value<String?> baseUnitName;
+  final Value<String?> baseUnitAbbreviation;
+  final Value<String?> baseDimensionCode;
+  final Value<String?> stockQtyBase;
+  final Value<String?> minStockQtyBase;
+  final Value<bool> allowsFractionalSelling;
+  final Value<String?> minSellQty;
+  final Value<int> precision;
+  final Value<int> profileVersion;
+  final Value<String> syncState;
+  final Value<bool> pendingCloudSync;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const ProductUomProfilesCompanion({
+    this.itemId = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.categoryCode = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.categoryDimensionFamily = const Value.absent(),
+    this.baseUnitId = const Value.absent(),
+    this.baseUnitCode = const Value.absent(),
+    this.baseUnitName = const Value.absent(),
+    this.baseUnitAbbreviation = const Value.absent(),
+    this.baseDimensionCode = const Value.absent(),
+    this.stockQtyBase = const Value.absent(),
+    this.minStockQtyBase = const Value.absent(),
+    this.allowsFractionalSelling = const Value.absent(),
+    this.minSellQty = const Value.absent(),
+    this.precision = const Value.absent(),
+    this.profileVersion = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.pendingCloudSync = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductUomProfilesCompanion.insert({
+    required int itemId,
+    required String tenantId,
+    this.enabled = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.categoryCode = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.categoryDimensionFamily = const Value.absent(),
+    this.baseUnitId = const Value.absent(),
+    this.baseUnitCode = const Value.absent(),
+    this.baseUnitName = const Value.absent(),
+    this.baseUnitAbbreviation = const Value.absent(),
+    this.baseDimensionCode = const Value.absent(),
+    this.stockQtyBase = const Value.absent(),
+    this.minStockQtyBase = const Value.absent(),
+    this.allowsFractionalSelling = const Value.absent(),
+    this.minSellQty = const Value.absent(),
+    this.precision = const Value.absent(),
+    this.profileVersion = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.pendingCloudSync = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : itemId = Value(itemId),
+        tenantId = Value(tenantId),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ProductUomProfileRow> custom({
+    Expression<int>? itemId,
+    Expression<String>? tenantId,
+    Expression<bool>? enabled,
+    Expression<String>? categoryId,
+    Expression<String>? categoryCode,
+    Expression<String>? categoryName,
+    Expression<String>? categoryDimensionFamily,
+    Expression<String>? baseUnitId,
+    Expression<String>? baseUnitCode,
+    Expression<String>? baseUnitName,
+    Expression<String>? baseUnitAbbreviation,
+    Expression<String>? baseDimensionCode,
+    Expression<String>? stockQtyBase,
+    Expression<String>? minStockQtyBase,
+    Expression<bool>? allowsFractionalSelling,
+    Expression<String>? minSellQty,
+    Expression<int>? precision,
+    Expression<int>? profileVersion,
+    Expression<String>? syncState,
+    Expression<bool>? pendingCloudSync,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (enabled != null) 'enabled': enabled,
+      if (categoryId != null) 'category_id': categoryId,
+      if (categoryCode != null) 'category_code': categoryCode,
+      if (categoryName != null) 'category_name': categoryName,
+      if (categoryDimensionFamily != null)
+        'category_dimension_family': categoryDimensionFamily,
+      if (baseUnitId != null) 'base_unit_id': baseUnitId,
+      if (baseUnitCode != null) 'base_unit_code': baseUnitCode,
+      if (baseUnitName != null) 'base_unit_name': baseUnitName,
+      if (baseUnitAbbreviation != null)
+        'base_unit_abbreviation': baseUnitAbbreviation,
+      if (baseDimensionCode != null) 'base_dimension_code': baseDimensionCode,
+      if (stockQtyBase != null) 'stock_qty_base': stockQtyBase,
+      if (minStockQtyBase != null) 'min_stock_qty_base': minStockQtyBase,
+      if (allowsFractionalSelling != null)
+        'allows_fractional_selling': allowsFractionalSelling,
+      if (minSellQty != null) 'min_sell_qty': minSellQty,
+      if (precision != null) 'precision': precision,
+      if (profileVersion != null) 'profile_version': profileVersion,
+      if (syncState != null) 'sync_state': syncState,
+      if (pendingCloudSync != null) 'pending_cloud_sync': pendingCloudSync,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductUomProfilesCompanion copyWith(
+      {Value<int>? itemId,
+      Value<String>? tenantId,
+      Value<bool>? enabled,
+      Value<String?>? categoryId,
+      Value<String?>? categoryCode,
+      Value<String?>? categoryName,
+      Value<String?>? categoryDimensionFamily,
+      Value<String?>? baseUnitId,
+      Value<String?>? baseUnitCode,
+      Value<String?>? baseUnitName,
+      Value<String?>? baseUnitAbbreviation,
+      Value<String?>? baseDimensionCode,
+      Value<String?>? stockQtyBase,
+      Value<String?>? minStockQtyBase,
+      Value<bool>? allowsFractionalSelling,
+      Value<String?>? minSellQty,
+      Value<int>? precision,
+      Value<int>? profileVersion,
+      Value<String>? syncState,
+      Value<bool>? pendingCloudSync,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<String?>? note,
+      Value<int>? rowid}) {
+    return ProductUomProfilesCompanion(
+      itemId: itemId ?? this.itemId,
+      tenantId: tenantId ?? this.tenantId,
+      enabled: enabled ?? this.enabled,
+      categoryId: categoryId ?? this.categoryId,
+      categoryCode: categoryCode ?? this.categoryCode,
+      categoryName: categoryName ?? this.categoryName,
+      categoryDimensionFamily:
+          categoryDimensionFamily ?? this.categoryDimensionFamily,
+      baseUnitId: baseUnitId ?? this.baseUnitId,
+      baseUnitCode: baseUnitCode ?? this.baseUnitCode,
+      baseUnitName: baseUnitName ?? this.baseUnitName,
+      baseUnitAbbreviation: baseUnitAbbreviation ?? this.baseUnitAbbreviation,
+      baseDimensionCode: baseDimensionCode ?? this.baseDimensionCode,
+      stockQtyBase: stockQtyBase ?? this.stockQtyBase,
+      minStockQtyBase: minStockQtyBase ?? this.minStockQtyBase,
+      allowsFractionalSelling:
+          allowsFractionalSelling ?? this.allowsFractionalSelling,
+      minSellQty: minSellQty ?? this.minSellQty,
+      precision: precision ?? this.precision,
+      profileVersion: profileVersion ?? this.profileVersion,
+      syncState: syncState ?? this.syncState,
+      pendingCloudSync: pendingCloudSync ?? this.pendingCloudSync,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<int>(itemId.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (categoryCode.present) {
+      map['category_code'] = Variable<String>(categoryCode.value);
+    }
+    if (categoryName.present) {
+      map['category_name'] = Variable<String>(categoryName.value);
+    }
+    if (categoryDimensionFamily.present) {
+      map['category_dimension_family'] =
+          Variable<String>(categoryDimensionFamily.value);
+    }
+    if (baseUnitId.present) {
+      map['base_unit_id'] = Variable<String>(baseUnitId.value);
+    }
+    if (baseUnitCode.present) {
+      map['base_unit_code'] = Variable<String>(baseUnitCode.value);
+    }
+    if (baseUnitName.present) {
+      map['base_unit_name'] = Variable<String>(baseUnitName.value);
+    }
+    if (baseUnitAbbreviation.present) {
+      map['base_unit_abbreviation'] =
+          Variable<String>(baseUnitAbbreviation.value);
+    }
+    if (baseDimensionCode.present) {
+      map['base_dimension_code'] = Variable<String>(baseDimensionCode.value);
+    }
+    if (stockQtyBase.present) {
+      map['stock_qty_base'] = Variable<String>(stockQtyBase.value);
+    }
+    if (minStockQtyBase.present) {
+      map['min_stock_qty_base'] = Variable<String>(minStockQtyBase.value);
+    }
+    if (allowsFractionalSelling.present) {
+      map['allows_fractional_selling'] =
+          Variable<bool>(allowsFractionalSelling.value);
+    }
+    if (minSellQty.present) {
+      map['min_sell_qty'] = Variable<String>(minSellQty.value);
+    }
+    if (precision.present) {
+      map['precision'] = Variable<int>(precision.value);
+    }
+    if (profileVersion.present) {
+      map['profile_version'] = Variable<int>(profileVersion.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(syncState.value);
+    }
+    if (pendingCloudSync.present) {
+      map['pending_cloud_sync'] = Variable<bool>(pendingCloudSync.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductUomProfilesCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('enabled: $enabled, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryCode: $categoryCode, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('categoryDimensionFamily: $categoryDimensionFamily, ')
+          ..write('baseUnitId: $baseUnitId, ')
+          ..write('baseUnitCode: $baseUnitCode, ')
+          ..write('baseUnitName: $baseUnitName, ')
+          ..write('baseUnitAbbreviation: $baseUnitAbbreviation, ')
+          ..write('baseDimensionCode: $baseDimensionCode, ')
+          ..write('stockQtyBase: $stockQtyBase, ')
+          ..write('minStockQtyBase: $minStockQtyBase, ')
+          ..write('allowsFractionalSelling: $allowsFractionalSelling, ')
+          ..write('minSellQty: $minSellQty, ')
+          ..write('precision: $precision, ')
+          ..write('profileVersion: $profileVersion, ')
+          ..write('syncState: $syncState, ')
+          ..write('pendingCloudSync: $pendingCloudSync, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductSellingUnitsTable extends ProductSellingUnits
+    with TableInfo<$ProductSellingUnitsTable, ProductSellingUnitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductSellingUnitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<int> itemId = GeneratedColumn<int>(
+      'item_id', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+      'unit_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitCodeMeta =
+      const VerificationMeta('unitCode');
+  @override
+  late final GeneratedColumn<String> unitCode = GeneratedColumn<String>(
+      'unit_code', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitNameMeta =
+      const VerificationMeta('unitName');
+  @override
+  late final GeneratedColumn<String> unitName = GeneratedColumn<String>(
+      'unit_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitAbbreviationMeta =
+      const VerificationMeta('unitAbbreviation');
+  @override
+  late final GeneratedColumn<String> unitAbbreviation = GeneratedColumn<String>(
+      'unit_abbreviation', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _dimensionCodeMeta =
+      const VerificationMeta('dimensionCode');
+  @override
+  late final GeneratedColumn<String> dimensionCode = GeneratedColumn<String>(
+      'dimension_code', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _conversionToBaseMeta =
+      const VerificationMeta('conversionToBase');
+  @override
+  late final GeneratedColumn<String> conversionToBase = GeneratedColumn<String>(
+      'conversion_to_base', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _allowsFractionalMeta =
+      const VerificationMeta('allowsFractional');
+  @override
+  late final GeneratedColumn<bool> allowsFractional = GeneratedColumn<bool>(
+      'allows_fractional', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("allows_fractional" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _precisionMeta =
+      const VerificationMeta('precision');
+  @override
+  late final GeneratedColumn<int> precision = GeneratedColumn<int>(
+      'precision', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _minSellQtyMeta =
+      const VerificationMeta('minSellQty');
+  @override
+  late final GeneratedColumn<String> minSellQty = GeneratedColumn<String>(
+      'min_sell_qty', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _unitPriceOverrideMeta =
+      const VerificationMeta('unitPriceOverride');
+  @override
+  late final GeneratedColumn<String> unitPriceOverride =
+      GeneratedColumn<String>('unit_price_override', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _sortOrderMeta =
+      const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+      'sort_order', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _conversionVersionMeta =
+      const VerificationMeta('conversionVersion');
+  @override
+  late final GeneratedColumn<int> conversionVersion = GeneratedColumn<int>(
+      'conversion_version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        itemId,
+        tenantId,
+        unitId,
+        unitCode,
+        unitName,
+        unitAbbreviation,
+        dimensionCode,
+        conversionToBase,
+        allowsFractional,
+        precision,
+        minSellQty,
+        unitPriceOverride,
+        sortOrder,
+        isActive,
+        conversionVersion,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_selling_units';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProductSellingUnitRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(_itemIdMeta,
+          itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta));
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    } else if (isInserting) {
+      context.missing(_tenantIdMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(_unitIdMeta,
+          unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta));
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('unit_code')) {
+      context.handle(_unitCodeMeta,
+          unitCode.isAcceptableOrUnknown(data['unit_code']!, _unitCodeMeta));
+    } else if (isInserting) {
+      context.missing(_unitCodeMeta);
+    }
+    if (data.containsKey('unit_name')) {
+      context.handle(_unitNameMeta,
+          unitName.isAcceptableOrUnknown(data['unit_name']!, _unitNameMeta));
+    } else if (isInserting) {
+      context.missing(_unitNameMeta);
+    }
+    if (data.containsKey('unit_abbreviation')) {
+      context.handle(
+          _unitAbbreviationMeta,
+          unitAbbreviation.isAcceptableOrUnknown(
+              data['unit_abbreviation']!, _unitAbbreviationMeta));
+    } else if (isInserting) {
+      context.missing(_unitAbbreviationMeta);
+    }
+    if (data.containsKey('dimension_code')) {
+      context.handle(
+          _dimensionCodeMeta,
+          dimensionCode.isAcceptableOrUnknown(
+              data['dimension_code']!, _dimensionCodeMeta));
+    }
+    if (data.containsKey('conversion_to_base')) {
+      context.handle(
+          _conversionToBaseMeta,
+          conversionToBase.isAcceptableOrUnknown(
+              data['conversion_to_base']!, _conversionToBaseMeta));
+    } else if (isInserting) {
+      context.missing(_conversionToBaseMeta);
+    }
+    if (data.containsKey('allows_fractional')) {
+      context.handle(
+          _allowsFractionalMeta,
+          allowsFractional.isAcceptableOrUnknown(
+              data['allows_fractional']!, _allowsFractionalMeta));
+    }
+    if (data.containsKey('precision')) {
+      context.handle(_precisionMeta,
+          precision.isAcceptableOrUnknown(data['precision']!, _precisionMeta));
+    }
+    if (data.containsKey('min_sell_qty')) {
+      context.handle(
+          _minSellQtyMeta,
+          minSellQty.isAcceptableOrUnknown(
+              data['min_sell_qty']!, _minSellQtyMeta));
+    }
+    if (data.containsKey('unit_price_override')) {
+      context.handle(
+          _unitPriceOverrideMeta,
+          unitPriceOverride.isAcceptableOrUnknown(
+              data['unit_price_override']!, _unitPriceOverrideMeta));
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(_sortOrderMeta,
+          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    if (data.containsKey('conversion_version')) {
+      context.handle(
+          _conversionVersionMeta,
+          conversionVersion.isAcceptableOrUnknown(
+              data['conversion_version']!, _conversionVersionMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductSellingUnitRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductSellingUnitRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      itemId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}item_id'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id'])!,
+      unitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_id'])!,
+      unitCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_code'])!,
+      unitName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}unit_name'])!,
+      unitAbbreviation: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}unit_abbreviation'])!,
+      dimensionCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}dimension_code'])!,
+      conversionToBase: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}conversion_to_base'])!,
+      allowsFractional: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}allows_fractional'])!,
+      precision: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}precision'])!,
+      minSellQty: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}min_sell_qty']),
+      unitPriceOverride: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}unit_price_override']),
+      sortOrder: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      conversionVersion: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}conversion_version'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $ProductSellingUnitsTable createAlias(String alias) {
+    return $ProductSellingUnitsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductSellingUnitRow extends DataClass
+    implements Insertable<ProductSellingUnitRow> {
+  final int id;
+  final int itemId;
+  final String tenantId;
+  final String unitId;
+  final String unitCode;
+  final String unitName;
+  final String unitAbbreviation;
+  final String dimensionCode;
+
+  /// Product-specific conversion: 1 selling unit = N base units (TEXT decimal).
+  final String conversionToBase;
+  final bool allowsFractional;
+  final int precision;
+  final String? minSellQty;
+
+  /// Money override as TEXT decimal (2 dp). Null = derive preview from base price.
+  final String? unitPriceOverride;
+  final int sortOrder;
+  final bool isActive;
+  final int conversionVersion;
+  final DateTime updatedAt;
+  const ProductSellingUnitRow(
+      {required this.id,
+      required this.itemId,
+      required this.tenantId,
+      required this.unitId,
+      required this.unitCode,
+      required this.unitName,
+      required this.unitAbbreviation,
+      required this.dimensionCode,
+      required this.conversionToBase,
+      required this.allowsFractional,
+      required this.precision,
+      this.minSellQty,
+      this.unitPriceOverride,
+      required this.sortOrder,
+      required this.isActive,
+      required this.conversionVersion,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['item_id'] = Variable<int>(itemId);
+    map['tenant_id'] = Variable<String>(tenantId);
+    map['unit_id'] = Variable<String>(unitId);
+    map['unit_code'] = Variable<String>(unitCode);
+    map['unit_name'] = Variable<String>(unitName);
+    map['unit_abbreviation'] = Variable<String>(unitAbbreviation);
+    map['dimension_code'] = Variable<String>(dimensionCode);
+    map['conversion_to_base'] = Variable<String>(conversionToBase);
+    map['allows_fractional'] = Variable<bool>(allowsFractional);
+    map['precision'] = Variable<int>(precision);
+    if (!nullToAbsent || minSellQty != null) {
+      map['min_sell_qty'] = Variable<String>(minSellQty);
+    }
+    if (!nullToAbsent || unitPriceOverride != null) {
+      map['unit_price_override'] = Variable<String>(unitPriceOverride);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_active'] = Variable<bool>(isActive);
+    map['conversion_version'] = Variable<int>(conversionVersion);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ProductSellingUnitsCompanion toCompanion(bool nullToAbsent) {
+    return ProductSellingUnitsCompanion(
+      id: Value(id),
+      itemId: Value(itemId),
+      tenantId: Value(tenantId),
+      unitId: Value(unitId),
+      unitCode: Value(unitCode),
+      unitName: Value(unitName),
+      unitAbbreviation: Value(unitAbbreviation),
+      dimensionCode: Value(dimensionCode),
+      conversionToBase: Value(conversionToBase),
+      allowsFractional: Value(allowsFractional),
+      precision: Value(precision),
+      minSellQty: minSellQty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minSellQty),
+      unitPriceOverride: unitPriceOverride == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitPriceOverride),
+      sortOrder: Value(sortOrder),
+      isActive: Value(isActive),
+      conversionVersion: Value(conversionVersion),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ProductSellingUnitRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductSellingUnitRow(
+      id: serializer.fromJson<int>(json['id']),
+      itemId: serializer.fromJson<int>(json['itemId']),
+      tenantId: serializer.fromJson<String>(json['tenantId']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      unitCode: serializer.fromJson<String>(json['unitCode']),
+      unitName: serializer.fromJson<String>(json['unitName']),
+      unitAbbreviation: serializer.fromJson<String>(json['unitAbbreviation']),
+      dimensionCode: serializer.fromJson<String>(json['dimensionCode']),
+      conversionToBase: serializer.fromJson<String>(json['conversionToBase']),
+      allowsFractional: serializer.fromJson<bool>(json['allowsFractional']),
+      precision: serializer.fromJson<int>(json['precision']),
+      minSellQty: serializer.fromJson<String?>(json['minSellQty']),
+      unitPriceOverride:
+          serializer.fromJson<String?>(json['unitPriceOverride']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      conversionVersion: serializer.fromJson<int>(json['conversionVersion']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'itemId': serializer.toJson<int>(itemId),
+      'tenantId': serializer.toJson<String>(tenantId),
+      'unitId': serializer.toJson<String>(unitId),
+      'unitCode': serializer.toJson<String>(unitCode),
+      'unitName': serializer.toJson<String>(unitName),
+      'unitAbbreviation': serializer.toJson<String>(unitAbbreviation),
+      'dimensionCode': serializer.toJson<String>(dimensionCode),
+      'conversionToBase': serializer.toJson<String>(conversionToBase),
+      'allowsFractional': serializer.toJson<bool>(allowsFractional),
+      'precision': serializer.toJson<int>(precision),
+      'minSellQty': serializer.toJson<String?>(minSellQty),
+      'unitPriceOverride': serializer.toJson<String?>(unitPriceOverride),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isActive': serializer.toJson<bool>(isActive),
+      'conversionVersion': serializer.toJson<int>(conversionVersion),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ProductSellingUnitRow copyWith(
+          {int? id,
+          int? itemId,
+          String? tenantId,
+          String? unitId,
+          String? unitCode,
+          String? unitName,
+          String? unitAbbreviation,
+          String? dimensionCode,
+          String? conversionToBase,
+          bool? allowsFractional,
+          int? precision,
+          Value<String?> minSellQty = const Value.absent(),
+          Value<String?> unitPriceOverride = const Value.absent(),
+          int? sortOrder,
+          bool? isActive,
+          int? conversionVersion,
+          DateTime? updatedAt}) =>
+      ProductSellingUnitRow(
+        id: id ?? this.id,
+        itemId: itemId ?? this.itemId,
+        tenantId: tenantId ?? this.tenantId,
+        unitId: unitId ?? this.unitId,
+        unitCode: unitCode ?? this.unitCode,
+        unitName: unitName ?? this.unitName,
+        unitAbbreviation: unitAbbreviation ?? this.unitAbbreviation,
+        dimensionCode: dimensionCode ?? this.dimensionCode,
+        conversionToBase: conversionToBase ?? this.conversionToBase,
+        allowsFractional: allowsFractional ?? this.allowsFractional,
+        precision: precision ?? this.precision,
+        minSellQty: minSellQty.present ? minSellQty.value : this.minSellQty,
+        unitPriceOverride: unitPriceOverride.present
+            ? unitPriceOverride.value
+            : this.unitPriceOverride,
+        sortOrder: sortOrder ?? this.sortOrder,
+        isActive: isActive ?? this.isActive,
+        conversionVersion: conversionVersion ?? this.conversionVersion,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  ProductSellingUnitRow copyWithCompanion(ProductSellingUnitsCompanion data) {
+    return ProductSellingUnitRow(
+      id: data.id.present ? data.id.value : this.id,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      unitCode: data.unitCode.present ? data.unitCode.value : this.unitCode,
+      unitName: data.unitName.present ? data.unitName.value : this.unitName,
+      unitAbbreviation: data.unitAbbreviation.present
+          ? data.unitAbbreviation.value
+          : this.unitAbbreviation,
+      dimensionCode: data.dimensionCode.present
+          ? data.dimensionCode.value
+          : this.dimensionCode,
+      conversionToBase: data.conversionToBase.present
+          ? data.conversionToBase.value
+          : this.conversionToBase,
+      allowsFractional: data.allowsFractional.present
+          ? data.allowsFractional.value
+          : this.allowsFractional,
+      precision: data.precision.present ? data.precision.value : this.precision,
+      minSellQty:
+          data.minSellQty.present ? data.minSellQty.value : this.minSellQty,
+      unitPriceOverride: data.unitPriceOverride.present
+          ? data.unitPriceOverride.value
+          : this.unitPriceOverride,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      conversionVersion: data.conversionVersion.present
+          ? data.conversionVersion.value
+          : this.conversionVersion,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductSellingUnitRow(')
+          ..write('id: $id, ')
+          ..write('itemId: $itemId, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('unitId: $unitId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('unitName: $unitName, ')
+          ..write('unitAbbreviation: $unitAbbreviation, ')
+          ..write('dimensionCode: $dimensionCode, ')
+          ..write('conversionToBase: $conversionToBase, ')
+          ..write('allowsFractional: $allowsFractional, ')
+          ..write('precision: $precision, ')
+          ..write('minSellQty: $minSellQty, ')
+          ..write('unitPriceOverride: $unitPriceOverride, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('conversionVersion: $conversionVersion, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      itemId,
+      tenantId,
+      unitId,
+      unitCode,
+      unitName,
+      unitAbbreviation,
+      dimensionCode,
+      conversionToBase,
+      allowsFractional,
+      precision,
+      minSellQty,
+      unitPriceOverride,
+      sortOrder,
+      isActive,
+      conversionVersion,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductSellingUnitRow &&
+          other.id == this.id &&
+          other.itemId == this.itemId &&
+          other.tenantId == this.tenantId &&
+          other.unitId == this.unitId &&
+          other.unitCode == this.unitCode &&
+          other.unitName == this.unitName &&
+          other.unitAbbreviation == this.unitAbbreviation &&
+          other.dimensionCode == this.dimensionCode &&
+          other.conversionToBase == this.conversionToBase &&
+          other.allowsFractional == this.allowsFractional &&
+          other.precision == this.precision &&
+          other.minSellQty == this.minSellQty &&
+          other.unitPriceOverride == this.unitPriceOverride &&
+          other.sortOrder == this.sortOrder &&
+          other.isActive == this.isActive &&
+          other.conversionVersion == this.conversionVersion &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProductSellingUnitsCompanion
+    extends UpdateCompanion<ProductSellingUnitRow> {
+  final Value<int> id;
+  final Value<int> itemId;
+  final Value<String> tenantId;
+  final Value<String> unitId;
+  final Value<String> unitCode;
+  final Value<String> unitName;
+  final Value<String> unitAbbreviation;
+  final Value<String> dimensionCode;
+  final Value<String> conversionToBase;
+  final Value<bool> allowsFractional;
+  final Value<int> precision;
+  final Value<String?> minSellQty;
+  final Value<String?> unitPriceOverride;
+  final Value<int> sortOrder;
+  final Value<bool> isActive;
+  final Value<int> conversionVersion;
+  final Value<DateTime> updatedAt;
+  const ProductSellingUnitsCompanion({
+    this.id = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.unitCode = const Value.absent(),
+    this.unitName = const Value.absent(),
+    this.unitAbbreviation = const Value.absent(),
+    this.dimensionCode = const Value.absent(),
+    this.conversionToBase = const Value.absent(),
+    this.allowsFractional = const Value.absent(),
+    this.precision = const Value.absent(),
+    this.minSellQty = const Value.absent(),
+    this.unitPriceOverride = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.conversionVersion = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ProductSellingUnitsCompanion.insert({
+    this.id = const Value.absent(),
+    required int itemId,
+    required String tenantId,
+    required String unitId,
+    required String unitCode,
+    required String unitName,
+    required String unitAbbreviation,
+    this.dimensionCode = const Value.absent(),
+    required String conversionToBase,
+    this.allowsFractional = const Value.absent(),
+    this.precision = const Value.absent(),
+    this.minSellQty = const Value.absent(),
+    this.unitPriceOverride = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.conversionVersion = const Value.absent(),
+    required DateTime updatedAt,
+  })  : itemId = Value(itemId),
+        tenantId = Value(tenantId),
+        unitId = Value(unitId),
+        unitCode = Value(unitCode),
+        unitName = Value(unitName),
+        unitAbbreviation = Value(unitAbbreviation),
+        conversionToBase = Value(conversionToBase),
+        updatedAt = Value(updatedAt);
+  static Insertable<ProductSellingUnitRow> custom({
+    Expression<int>? id,
+    Expression<int>? itemId,
+    Expression<String>? tenantId,
+    Expression<String>? unitId,
+    Expression<String>? unitCode,
+    Expression<String>? unitName,
+    Expression<String>? unitAbbreviation,
+    Expression<String>? dimensionCode,
+    Expression<String>? conversionToBase,
+    Expression<bool>? allowsFractional,
+    Expression<int>? precision,
+    Expression<String>? minSellQty,
+    Expression<String>? unitPriceOverride,
+    Expression<int>? sortOrder,
+    Expression<bool>? isActive,
+    Expression<int>? conversionVersion,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (itemId != null) 'item_id': itemId,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (unitId != null) 'unit_id': unitId,
+      if (unitCode != null) 'unit_code': unitCode,
+      if (unitName != null) 'unit_name': unitName,
+      if (unitAbbreviation != null) 'unit_abbreviation': unitAbbreviation,
+      if (dimensionCode != null) 'dimension_code': dimensionCode,
+      if (conversionToBase != null) 'conversion_to_base': conversionToBase,
+      if (allowsFractional != null) 'allows_fractional': allowsFractional,
+      if (precision != null) 'precision': precision,
+      if (minSellQty != null) 'min_sell_qty': minSellQty,
+      if (unitPriceOverride != null) 'unit_price_override': unitPriceOverride,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isActive != null) 'is_active': isActive,
+      if (conversionVersion != null) 'conversion_version': conversionVersion,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ProductSellingUnitsCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? itemId,
+      Value<String>? tenantId,
+      Value<String>? unitId,
+      Value<String>? unitCode,
+      Value<String>? unitName,
+      Value<String>? unitAbbreviation,
+      Value<String>? dimensionCode,
+      Value<String>? conversionToBase,
+      Value<bool>? allowsFractional,
+      Value<int>? precision,
+      Value<String?>? minSellQty,
+      Value<String?>? unitPriceOverride,
+      Value<int>? sortOrder,
+      Value<bool>? isActive,
+      Value<int>? conversionVersion,
+      Value<DateTime>? updatedAt}) {
+    return ProductSellingUnitsCompanion(
+      id: id ?? this.id,
+      itemId: itemId ?? this.itemId,
+      tenantId: tenantId ?? this.tenantId,
+      unitId: unitId ?? this.unitId,
+      unitCode: unitCode ?? this.unitCode,
+      unitName: unitName ?? this.unitName,
+      unitAbbreviation: unitAbbreviation ?? this.unitAbbreviation,
+      dimensionCode: dimensionCode ?? this.dimensionCode,
+      conversionToBase: conversionToBase ?? this.conversionToBase,
+      allowsFractional: allowsFractional ?? this.allowsFractional,
+      precision: precision ?? this.precision,
+      minSellQty: minSellQty ?? this.minSellQty,
+      unitPriceOverride: unitPriceOverride ?? this.unitPriceOverride,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isActive: isActive ?? this.isActive,
+      conversionVersion: conversionVersion ?? this.conversionVersion,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<int>(itemId.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (unitCode.present) {
+      map['unit_code'] = Variable<String>(unitCode.value);
+    }
+    if (unitName.present) {
+      map['unit_name'] = Variable<String>(unitName.value);
+    }
+    if (unitAbbreviation.present) {
+      map['unit_abbreviation'] = Variable<String>(unitAbbreviation.value);
+    }
+    if (dimensionCode.present) {
+      map['dimension_code'] = Variable<String>(dimensionCode.value);
+    }
+    if (conversionToBase.present) {
+      map['conversion_to_base'] = Variable<String>(conversionToBase.value);
+    }
+    if (allowsFractional.present) {
+      map['allows_fractional'] = Variable<bool>(allowsFractional.value);
+    }
+    if (precision.present) {
+      map['precision'] = Variable<int>(precision.value);
+    }
+    if (minSellQty.present) {
+      map['min_sell_qty'] = Variable<String>(minSellQty.value);
+    }
+    if (unitPriceOverride.present) {
+      map['unit_price_override'] = Variable<String>(unitPriceOverride.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (conversionVersion.present) {
+      map['conversion_version'] = Variable<int>(conversionVersion.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductSellingUnitsCompanion(')
+          ..write('id: $id, ')
+          ..write('itemId: $itemId, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('unitId: $unitId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('unitName: $unitName, ')
+          ..write('unitAbbreviation: $unitAbbreviation, ')
+          ..write('dimensionCode: $dimensionCode, ')
+          ..write('conversionToBase: $conversionToBase, ')
+          ..write('allowsFractional: $allowsFractional, ')
+          ..write('precision: $precision, ')
+          ..write('minSellQty: $minSellQty, ')
+          ..write('unitPriceOverride: $unitPriceOverride, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('conversionVersion: $conversionVersion, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -24784,6 +28391,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CurriculumMapTable curriculumMap = $CurriculumMapTable(this);
   late final $LessonNotesTable lessonNotes = $LessonNotesTable(this);
   late final $OutboxTableTable outboxTable = $OutboxTableTable(this);
+  late final $UomSettingsMetaTable uomSettingsMeta =
+      $UomSettingsMetaTable(this);
+  late final $UomCategoriesCacheTable uomCategoriesCache =
+      $UomCategoriesCacheTable(this);
+  late final $UomUnitsCacheTable uomUnitsCache = $UomUnitsCacheTable(this);
+  late final $ProductUomProfilesTable productUomProfiles =
+      $ProductUomProfilesTable(this);
+  late final $ProductSellingUnitsTable productSellingUnits =
+      $ProductSellingUnitsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -24828,7 +28444,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         serviceDescriptionFormatFields,
         curriculumMap,
         lessonNotes,
-        outboxTable
+        outboxTable,
+        uomSettingsMeta,
+        uomCategoriesCache,
+        uomUnitsCache,
+        productUomProfiles,
+        productSellingUnits
       ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
@@ -41318,6 +44939,1627 @@ typedef $$OutboxTableTableProcessedTableManager = ProcessedTableManager<
     ),
     OutboxEvent,
     PrefetchHooks Function()>;
+typedef $$UomSettingsMetaTableCreateCompanionBuilder = UomSettingsMetaCompanion
+    Function({
+  required String tenantId,
+  required DateTime fetchedAt,
+  Value<String> sourceHash,
+  Value<bool> lastFetchOnline,
+  Value<int> rowid,
+});
+typedef $$UomSettingsMetaTableUpdateCompanionBuilder = UomSettingsMetaCompanion
+    Function({
+  Value<String> tenantId,
+  Value<DateTime> fetchedAt,
+  Value<String> sourceHash,
+  Value<bool> lastFetchOnline,
+  Value<int> rowid,
+});
+
+class $$UomSettingsMetaTableFilterComposer
+    extends Composer<_$AppDatabase, $UomSettingsMetaTable> {
+  $$UomSettingsMetaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+      column: $table.fetchedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sourceHash => $composableBuilder(
+      column: $table.sourceHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get lastFetchOnline => $composableBuilder(
+      column: $table.lastFetchOnline,
+      builder: (column) => ColumnFilters(column));
+}
+
+class $$UomSettingsMetaTableOrderingComposer
+    extends Composer<_$AppDatabase, $UomSettingsMetaTable> {
+  $$UomSettingsMetaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+      column: $table.fetchedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sourceHash => $composableBuilder(
+      column: $table.sourceHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get lastFetchOnline => $composableBuilder(
+      column: $table.lastFetchOnline,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$UomSettingsMetaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UomSettingsMetaTable> {
+  $$UomSettingsMetaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceHash => $composableBuilder(
+      column: $table.sourceHash, builder: (column) => column);
+
+  GeneratedColumn<bool> get lastFetchOnline => $composableBuilder(
+      column: $table.lastFetchOnline, builder: (column) => column);
+}
+
+class $$UomSettingsMetaTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UomSettingsMetaTable,
+    UomSettingsMetaRow,
+    $$UomSettingsMetaTableFilterComposer,
+    $$UomSettingsMetaTableOrderingComposer,
+    $$UomSettingsMetaTableAnnotationComposer,
+    $$UomSettingsMetaTableCreateCompanionBuilder,
+    $$UomSettingsMetaTableUpdateCompanionBuilder,
+    (
+      UomSettingsMetaRow,
+      BaseReferences<_$AppDatabase, $UomSettingsMetaTable, UomSettingsMetaRow>
+    ),
+    UomSettingsMetaRow,
+    PrefetchHooks Function()> {
+  $$UomSettingsMetaTableTableManager(
+      _$AppDatabase db, $UomSettingsMetaTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UomSettingsMetaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UomSettingsMetaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UomSettingsMetaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> tenantId = const Value.absent(),
+            Value<DateTime> fetchedAt = const Value.absent(),
+            Value<String> sourceHash = const Value.absent(),
+            Value<bool> lastFetchOnline = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UomSettingsMetaCompanion(
+            tenantId: tenantId,
+            fetchedAt: fetchedAt,
+            sourceHash: sourceHash,
+            lastFetchOnline: lastFetchOnline,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String tenantId,
+            required DateTime fetchedAt,
+            Value<String> sourceHash = const Value.absent(),
+            Value<bool> lastFetchOnline = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UomSettingsMetaCompanion.insert(
+            tenantId: tenantId,
+            fetchedAt: fetchedAt,
+            sourceHash: sourceHash,
+            lastFetchOnline: lastFetchOnline,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$UomSettingsMetaTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $UomSettingsMetaTable,
+    UomSettingsMetaRow,
+    $$UomSettingsMetaTableFilterComposer,
+    $$UomSettingsMetaTableOrderingComposer,
+    $$UomSettingsMetaTableAnnotationComposer,
+    $$UomSettingsMetaTableCreateCompanionBuilder,
+    $$UomSettingsMetaTableUpdateCompanionBuilder,
+    (
+      UomSettingsMetaRow,
+      BaseReferences<_$AppDatabase, $UomSettingsMetaTable, UomSettingsMetaRow>
+    ),
+    UomSettingsMetaRow,
+    PrefetchHooks Function()>;
+typedef $$UomCategoriesCacheTableCreateCompanionBuilder
+    = UomCategoriesCacheCompanion Function({
+  required String tenantId,
+  required String categoryId,
+  required String code,
+  required String name,
+  Value<int> sortOrder,
+  Value<String> dimensionFamily,
+  Value<bool> isSystem,
+  Value<bool> enabled,
+  Value<String> payloadJson,
+  Value<int> rowid,
+});
+typedef $$UomCategoriesCacheTableUpdateCompanionBuilder
+    = UomCategoriesCacheCompanion Function({
+  Value<String> tenantId,
+  Value<String> categoryId,
+  Value<String> code,
+  Value<String> name,
+  Value<int> sortOrder,
+  Value<String> dimensionFamily,
+  Value<bool> isSystem,
+  Value<bool> enabled,
+  Value<String> payloadJson,
+  Value<int> rowid,
+});
+
+class $$UomCategoriesCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $UomCategoriesCacheTable> {
+  $$UomCategoriesCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get code => $composableBuilder(
+      column: $table.code, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dimensionFamily => $composableBuilder(
+      column: $table.dimensionFamily,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isSystem => $composableBuilder(
+      column: $table.isSystem, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+      column: $table.enabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => ColumnFilters(column));
+}
+
+class $$UomCategoriesCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $UomCategoriesCacheTable> {
+  $$UomCategoriesCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get code => $composableBuilder(
+      column: $table.code, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dimensionFamily => $composableBuilder(
+      column: $table.dimensionFamily,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isSystem => $composableBuilder(
+      column: $table.isSystem, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+      column: $table.enabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
+}
+
+class $$UomCategoriesCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UomCategoriesCacheTable> {
+  $$UomCategoriesCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get dimensionFamily => $composableBuilder(
+      column: $table.dimensionFamily, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSystem =>
+      $composableBuilder(column: $table.isSystem, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => column);
+}
+
+class $$UomCategoriesCacheTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UomCategoriesCacheTable,
+    UomCategoryCacheRow,
+    $$UomCategoriesCacheTableFilterComposer,
+    $$UomCategoriesCacheTableOrderingComposer,
+    $$UomCategoriesCacheTableAnnotationComposer,
+    $$UomCategoriesCacheTableCreateCompanionBuilder,
+    $$UomCategoriesCacheTableUpdateCompanionBuilder,
+    (
+      UomCategoryCacheRow,
+      BaseReferences<_$AppDatabase, $UomCategoriesCacheTable,
+          UomCategoryCacheRow>
+    ),
+    UomCategoryCacheRow,
+    PrefetchHooks Function()> {
+  $$UomCategoriesCacheTableTableManager(
+      _$AppDatabase db, $UomCategoriesCacheTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UomCategoriesCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UomCategoriesCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UomCategoriesCacheTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> tenantId = const Value.absent(),
+            Value<String> categoryId = const Value.absent(),
+            Value<String> code = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+            Value<String> dimensionFamily = const Value.absent(),
+            Value<bool> isSystem = const Value.absent(),
+            Value<bool> enabled = const Value.absent(),
+            Value<String> payloadJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UomCategoriesCacheCompanion(
+            tenantId: tenantId,
+            categoryId: categoryId,
+            code: code,
+            name: name,
+            sortOrder: sortOrder,
+            dimensionFamily: dimensionFamily,
+            isSystem: isSystem,
+            enabled: enabled,
+            payloadJson: payloadJson,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String tenantId,
+            required String categoryId,
+            required String code,
+            required String name,
+            Value<int> sortOrder = const Value.absent(),
+            Value<String> dimensionFamily = const Value.absent(),
+            Value<bool> isSystem = const Value.absent(),
+            Value<bool> enabled = const Value.absent(),
+            Value<String> payloadJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UomCategoriesCacheCompanion.insert(
+            tenantId: tenantId,
+            categoryId: categoryId,
+            code: code,
+            name: name,
+            sortOrder: sortOrder,
+            dimensionFamily: dimensionFamily,
+            isSystem: isSystem,
+            enabled: enabled,
+            payloadJson: payloadJson,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$UomCategoriesCacheTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $UomCategoriesCacheTable,
+    UomCategoryCacheRow,
+    $$UomCategoriesCacheTableFilterComposer,
+    $$UomCategoriesCacheTableOrderingComposer,
+    $$UomCategoriesCacheTableAnnotationComposer,
+    $$UomCategoriesCacheTableCreateCompanionBuilder,
+    $$UomCategoriesCacheTableUpdateCompanionBuilder,
+    (
+      UomCategoryCacheRow,
+      BaseReferences<_$AppDatabase, $UomCategoriesCacheTable,
+          UomCategoryCacheRow>
+    ),
+    UomCategoryCacheRow,
+    PrefetchHooks Function()>;
+typedef $$UomUnitsCacheTableCreateCompanionBuilder = UomUnitsCacheCompanion
+    Function({
+  required String tenantId,
+  required String unitId,
+  required String categoryId,
+  required String code,
+  required String name,
+  required String abbreviation,
+  required String displayName,
+  required String displayAbbreviation,
+  Value<bool> enabled,
+  Value<bool> allowsFractional,
+  Value<int> precision,
+  Value<String> dimensionCode,
+  Value<String> unitType,
+  Value<bool> isSystem,
+  Value<String?> ownerTenantId,
+  Value<bool> isActive,
+  Value<String> categoryCode,
+  Value<String> categoryName,
+  Value<String> payloadJson,
+  Value<int> rowid,
+});
+typedef $$UomUnitsCacheTableUpdateCompanionBuilder = UomUnitsCacheCompanion
+    Function({
+  Value<String> tenantId,
+  Value<String> unitId,
+  Value<String> categoryId,
+  Value<String> code,
+  Value<String> name,
+  Value<String> abbreviation,
+  Value<String> displayName,
+  Value<String> displayAbbreviation,
+  Value<bool> enabled,
+  Value<bool> allowsFractional,
+  Value<int> precision,
+  Value<String> dimensionCode,
+  Value<String> unitType,
+  Value<bool> isSystem,
+  Value<String?> ownerTenantId,
+  Value<bool> isActive,
+  Value<String> categoryCode,
+  Value<String> categoryName,
+  Value<String> payloadJson,
+  Value<int> rowid,
+});
+
+class $$UomUnitsCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $UomUnitsCacheTable> {
+  $$UomUnitsCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitId => $composableBuilder(
+      column: $table.unitId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get code => $composableBuilder(
+      column: $table.code, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get abbreviation => $composableBuilder(
+      column: $table.abbreviation, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayAbbreviation => $composableBuilder(
+      column: $table.displayAbbreviation,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+      column: $table.enabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get allowsFractional => $composableBuilder(
+      column: $table.allowsFractional,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get precision => $composableBuilder(
+      column: $table.precision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dimensionCode => $composableBuilder(
+      column: $table.dimensionCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitType => $composableBuilder(
+      column: $table.unitType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isSystem => $composableBuilder(
+      column: $table.isSystem, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerTenantId => $composableBuilder(
+      column: $table.ownerTenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryCode => $composableBuilder(
+      column: $table.categoryCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryName => $composableBuilder(
+      column: $table.categoryName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => ColumnFilters(column));
+}
+
+class $$UomUnitsCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $UomUnitsCacheTable> {
+  $$UomUnitsCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitId => $composableBuilder(
+      column: $table.unitId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get code => $composableBuilder(
+      column: $table.code, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get abbreviation => $composableBuilder(
+      column: $table.abbreviation,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayAbbreviation => $composableBuilder(
+      column: $table.displayAbbreviation,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+      column: $table.enabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get allowsFractional => $composableBuilder(
+      column: $table.allowsFractional,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get precision => $composableBuilder(
+      column: $table.precision, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dimensionCode => $composableBuilder(
+      column: $table.dimensionCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitType => $composableBuilder(
+      column: $table.unitType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isSystem => $composableBuilder(
+      column: $table.isSystem, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerTenantId => $composableBuilder(
+      column: $table.ownerTenantId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryCode => $composableBuilder(
+      column: $table.categoryCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryName => $composableBuilder(
+      column: $table.categoryName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
+}
+
+class $$UomUnitsCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UomUnitsCacheTable> {
+  $$UomUnitsCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get abbreviation => $composableBuilder(
+      column: $table.abbreviation, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<String> get displayAbbreviation => $composableBuilder(
+      column: $table.displayAbbreviation, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get allowsFractional => $composableBuilder(
+      column: $table.allowsFractional, builder: (column) => column);
+
+  GeneratedColumn<int> get precision =>
+      $composableBuilder(column: $table.precision, builder: (column) => column);
+
+  GeneratedColumn<String> get dimensionCode => $composableBuilder(
+      column: $table.dimensionCode, builder: (column) => column);
+
+  GeneratedColumn<String> get unitType =>
+      $composableBuilder(column: $table.unitType, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSystem =>
+      $composableBuilder(column: $table.isSystem, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerTenantId => $composableBuilder(
+      column: $table.ownerTenantId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryCode => $composableBuilder(
+      column: $table.categoryCode, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryName => $composableBuilder(
+      column: $table.categoryName, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => column);
+}
+
+class $$UomUnitsCacheTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UomUnitsCacheTable,
+    UomUnitCacheRow,
+    $$UomUnitsCacheTableFilterComposer,
+    $$UomUnitsCacheTableOrderingComposer,
+    $$UomUnitsCacheTableAnnotationComposer,
+    $$UomUnitsCacheTableCreateCompanionBuilder,
+    $$UomUnitsCacheTableUpdateCompanionBuilder,
+    (
+      UomUnitCacheRow,
+      BaseReferences<_$AppDatabase, $UomUnitsCacheTable, UomUnitCacheRow>
+    ),
+    UomUnitCacheRow,
+    PrefetchHooks Function()> {
+  $$UomUnitsCacheTableTableManager(_$AppDatabase db, $UomUnitsCacheTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UomUnitsCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UomUnitsCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UomUnitsCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> tenantId = const Value.absent(),
+            Value<String> unitId = const Value.absent(),
+            Value<String> categoryId = const Value.absent(),
+            Value<String> code = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> abbreviation = const Value.absent(),
+            Value<String> displayName = const Value.absent(),
+            Value<String> displayAbbreviation = const Value.absent(),
+            Value<bool> enabled = const Value.absent(),
+            Value<bool> allowsFractional = const Value.absent(),
+            Value<int> precision = const Value.absent(),
+            Value<String> dimensionCode = const Value.absent(),
+            Value<String> unitType = const Value.absent(),
+            Value<bool> isSystem = const Value.absent(),
+            Value<String?> ownerTenantId = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<String> categoryCode = const Value.absent(),
+            Value<String> categoryName = const Value.absent(),
+            Value<String> payloadJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UomUnitsCacheCompanion(
+            tenantId: tenantId,
+            unitId: unitId,
+            categoryId: categoryId,
+            code: code,
+            name: name,
+            abbreviation: abbreviation,
+            displayName: displayName,
+            displayAbbreviation: displayAbbreviation,
+            enabled: enabled,
+            allowsFractional: allowsFractional,
+            precision: precision,
+            dimensionCode: dimensionCode,
+            unitType: unitType,
+            isSystem: isSystem,
+            ownerTenantId: ownerTenantId,
+            isActive: isActive,
+            categoryCode: categoryCode,
+            categoryName: categoryName,
+            payloadJson: payloadJson,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String tenantId,
+            required String unitId,
+            required String categoryId,
+            required String code,
+            required String name,
+            required String abbreviation,
+            required String displayName,
+            required String displayAbbreviation,
+            Value<bool> enabled = const Value.absent(),
+            Value<bool> allowsFractional = const Value.absent(),
+            Value<int> precision = const Value.absent(),
+            Value<String> dimensionCode = const Value.absent(),
+            Value<String> unitType = const Value.absent(),
+            Value<bool> isSystem = const Value.absent(),
+            Value<String?> ownerTenantId = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<String> categoryCode = const Value.absent(),
+            Value<String> categoryName = const Value.absent(),
+            Value<String> payloadJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UomUnitsCacheCompanion.insert(
+            tenantId: tenantId,
+            unitId: unitId,
+            categoryId: categoryId,
+            code: code,
+            name: name,
+            abbreviation: abbreviation,
+            displayName: displayName,
+            displayAbbreviation: displayAbbreviation,
+            enabled: enabled,
+            allowsFractional: allowsFractional,
+            precision: precision,
+            dimensionCode: dimensionCode,
+            unitType: unitType,
+            isSystem: isSystem,
+            ownerTenantId: ownerTenantId,
+            isActive: isActive,
+            categoryCode: categoryCode,
+            categoryName: categoryName,
+            payloadJson: payloadJson,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$UomUnitsCacheTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $UomUnitsCacheTable,
+    UomUnitCacheRow,
+    $$UomUnitsCacheTableFilterComposer,
+    $$UomUnitsCacheTableOrderingComposer,
+    $$UomUnitsCacheTableAnnotationComposer,
+    $$UomUnitsCacheTableCreateCompanionBuilder,
+    $$UomUnitsCacheTableUpdateCompanionBuilder,
+    (
+      UomUnitCacheRow,
+      BaseReferences<_$AppDatabase, $UomUnitsCacheTable, UomUnitCacheRow>
+    ),
+    UomUnitCacheRow,
+    PrefetchHooks Function()>;
+typedef $$ProductUomProfilesTableCreateCompanionBuilder
+    = ProductUomProfilesCompanion Function({
+  required int itemId,
+  required String tenantId,
+  Value<bool> enabled,
+  Value<String?> categoryId,
+  Value<String?> categoryCode,
+  Value<String?> categoryName,
+  Value<String?> categoryDimensionFamily,
+  Value<String?> baseUnitId,
+  Value<String?> baseUnitCode,
+  Value<String?> baseUnitName,
+  Value<String?> baseUnitAbbreviation,
+  Value<String?> baseDimensionCode,
+  Value<String?> stockQtyBase,
+  Value<String?> minStockQtyBase,
+  Value<bool> allowsFractionalSelling,
+  Value<String?> minSellQty,
+  Value<int> precision,
+  Value<int> profileVersion,
+  Value<String> syncState,
+  Value<bool> pendingCloudSync,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<String?> note,
+  Value<int> rowid,
+});
+typedef $$ProductUomProfilesTableUpdateCompanionBuilder
+    = ProductUomProfilesCompanion Function({
+  Value<int> itemId,
+  Value<String> tenantId,
+  Value<bool> enabled,
+  Value<String?> categoryId,
+  Value<String?> categoryCode,
+  Value<String?> categoryName,
+  Value<String?> categoryDimensionFamily,
+  Value<String?> baseUnitId,
+  Value<String?> baseUnitCode,
+  Value<String?> baseUnitName,
+  Value<String?> baseUnitAbbreviation,
+  Value<String?> baseDimensionCode,
+  Value<String?> stockQtyBase,
+  Value<String?> minStockQtyBase,
+  Value<bool> allowsFractionalSelling,
+  Value<String?> minSellQty,
+  Value<int> precision,
+  Value<int> profileVersion,
+  Value<String> syncState,
+  Value<bool> pendingCloudSync,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String?> note,
+  Value<int> rowid,
+});
+
+class $$ProductUomProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductUomProfilesTable> {
+  $$ProductUomProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get itemId => $composableBuilder(
+      column: $table.itemId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+      column: $table.enabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryCode => $composableBuilder(
+      column: $table.categoryCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryName => $composableBuilder(
+      column: $table.categoryName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryDimensionFamily => $composableBuilder(
+      column: $table.categoryDimensionFamily,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUnitId => $composableBuilder(
+      column: $table.baseUnitId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUnitCode => $composableBuilder(
+      column: $table.baseUnitCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUnitName => $composableBuilder(
+      column: $table.baseUnitName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUnitAbbreviation => $composableBuilder(
+      column: $table.baseUnitAbbreviation,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseDimensionCode => $composableBuilder(
+      column: $table.baseDimensionCode,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get stockQtyBase => $composableBuilder(
+      column: $table.stockQtyBase, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get minStockQtyBase => $composableBuilder(
+      column: $table.minStockQtyBase,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get allowsFractionalSelling => $composableBuilder(
+      column: $table.allowsFractionalSelling,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get minSellQty => $composableBuilder(
+      column: $table.minSellQty, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get precision => $composableBuilder(
+      column: $table.precision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get profileVersion => $composableBuilder(
+      column: $table.profileVersion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncState => $composableBuilder(
+      column: $table.syncState, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get pendingCloudSync => $composableBuilder(
+      column: $table.pendingCloudSync,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnFilters(column));
+}
+
+class $$ProductUomProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductUomProfilesTable> {
+  $$ProductUomProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get itemId => $composableBuilder(
+      column: $table.itemId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+      column: $table.enabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryCode => $composableBuilder(
+      column: $table.categoryCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryName => $composableBuilder(
+      column: $table.categoryName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryDimensionFamily => $composableBuilder(
+      column: $table.categoryDimensionFamily,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUnitId => $composableBuilder(
+      column: $table.baseUnitId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUnitCode => $composableBuilder(
+      column: $table.baseUnitCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUnitName => $composableBuilder(
+      column: $table.baseUnitName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUnitAbbreviation => $composableBuilder(
+      column: $table.baseUnitAbbreviation,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseDimensionCode => $composableBuilder(
+      column: $table.baseDimensionCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get stockQtyBase => $composableBuilder(
+      column: $table.stockQtyBase,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get minStockQtyBase => $composableBuilder(
+      column: $table.minStockQtyBase,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get allowsFractionalSelling => $composableBuilder(
+      column: $table.allowsFractionalSelling,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get minSellQty => $composableBuilder(
+      column: $table.minSellQty, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get precision => $composableBuilder(
+      column: $table.precision, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get profileVersion => $composableBuilder(
+      column: $table.profileVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+      column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get pendingCloudSync => $composableBuilder(
+      column: $table.pendingCloudSync,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ProductUomProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductUomProfilesTable> {
+  $$ProductUomProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+      column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryCode => $composableBuilder(
+      column: $table.categoryCode, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryName => $composableBuilder(
+      column: $table.categoryName, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryDimensionFamily => $composableBuilder(
+      column: $table.categoryDimensionFamily, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUnitId => $composableBuilder(
+      column: $table.baseUnitId, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUnitCode => $composableBuilder(
+      column: $table.baseUnitCode, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUnitName => $composableBuilder(
+      column: $table.baseUnitName, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUnitAbbreviation => $composableBuilder(
+      column: $table.baseUnitAbbreviation, builder: (column) => column);
+
+  GeneratedColumn<String> get baseDimensionCode => $composableBuilder(
+      column: $table.baseDimensionCode, builder: (column) => column);
+
+  GeneratedColumn<String> get stockQtyBase => $composableBuilder(
+      column: $table.stockQtyBase, builder: (column) => column);
+
+  GeneratedColumn<String> get minStockQtyBase => $composableBuilder(
+      column: $table.minStockQtyBase, builder: (column) => column);
+
+  GeneratedColumn<bool> get allowsFractionalSelling => $composableBuilder(
+      column: $table.allowsFractionalSelling, builder: (column) => column);
+
+  GeneratedColumn<String> get minSellQty => $composableBuilder(
+      column: $table.minSellQty, builder: (column) => column);
+
+  GeneratedColumn<int> get precision =>
+      $composableBuilder(column: $table.precision, builder: (column) => column);
+
+  GeneratedColumn<int> get profileVersion => $composableBuilder(
+      column: $table.profileVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingCloudSync => $composableBuilder(
+      column: $table.pendingCloudSync, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+}
+
+class $$ProductUomProfilesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProductUomProfilesTable,
+    ProductUomProfileRow,
+    $$ProductUomProfilesTableFilterComposer,
+    $$ProductUomProfilesTableOrderingComposer,
+    $$ProductUomProfilesTableAnnotationComposer,
+    $$ProductUomProfilesTableCreateCompanionBuilder,
+    $$ProductUomProfilesTableUpdateCompanionBuilder,
+    (
+      ProductUomProfileRow,
+      BaseReferences<_$AppDatabase, $ProductUomProfilesTable,
+          ProductUomProfileRow>
+    ),
+    ProductUomProfileRow,
+    PrefetchHooks Function()> {
+  $$ProductUomProfilesTableTableManager(
+      _$AppDatabase db, $ProductUomProfilesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductUomProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductUomProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductUomProfilesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> itemId = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<bool> enabled = const Value.absent(),
+            Value<String?> categoryId = const Value.absent(),
+            Value<String?> categoryCode = const Value.absent(),
+            Value<String?> categoryName = const Value.absent(),
+            Value<String?> categoryDimensionFamily = const Value.absent(),
+            Value<String?> baseUnitId = const Value.absent(),
+            Value<String?> baseUnitCode = const Value.absent(),
+            Value<String?> baseUnitName = const Value.absent(),
+            Value<String?> baseUnitAbbreviation = const Value.absent(),
+            Value<String?> baseDimensionCode = const Value.absent(),
+            Value<String?> stockQtyBase = const Value.absent(),
+            Value<String?> minStockQtyBase = const Value.absent(),
+            Value<bool> allowsFractionalSelling = const Value.absent(),
+            Value<String?> minSellQty = const Value.absent(),
+            Value<int> precision = const Value.absent(),
+            Value<int> profileVersion = const Value.absent(),
+            Value<String> syncState = const Value.absent(),
+            Value<bool> pendingCloudSync = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<String?> note = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProductUomProfilesCompanion(
+            itemId: itemId,
+            tenantId: tenantId,
+            enabled: enabled,
+            categoryId: categoryId,
+            categoryCode: categoryCode,
+            categoryName: categoryName,
+            categoryDimensionFamily: categoryDimensionFamily,
+            baseUnitId: baseUnitId,
+            baseUnitCode: baseUnitCode,
+            baseUnitName: baseUnitName,
+            baseUnitAbbreviation: baseUnitAbbreviation,
+            baseDimensionCode: baseDimensionCode,
+            stockQtyBase: stockQtyBase,
+            minStockQtyBase: minStockQtyBase,
+            allowsFractionalSelling: allowsFractionalSelling,
+            minSellQty: minSellQty,
+            precision: precision,
+            profileVersion: profileVersion,
+            syncState: syncState,
+            pendingCloudSync: pendingCloudSync,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            note: note,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required int itemId,
+            required String tenantId,
+            Value<bool> enabled = const Value.absent(),
+            Value<String?> categoryId = const Value.absent(),
+            Value<String?> categoryCode = const Value.absent(),
+            Value<String?> categoryName = const Value.absent(),
+            Value<String?> categoryDimensionFamily = const Value.absent(),
+            Value<String?> baseUnitId = const Value.absent(),
+            Value<String?> baseUnitCode = const Value.absent(),
+            Value<String?> baseUnitName = const Value.absent(),
+            Value<String?> baseUnitAbbreviation = const Value.absent(),
+            Value<String?> baseDimensionCode = const Value.absent(),
+            Value<String?> stockQtyBase = const Value.absent(),
+            Value<String?> minStockQtyBase = const Value.absent(),
+            Value<bool> allowsFractionalSelling = const Value.absent(),
+            Value<String?> minSellQty = const Value.absent(),
+            Value<int> precision = const Value.absent(),
+            Value<int> profileVersion = const Value.absent(),
+            Value<String> syncState = const Value.absent(),
+            Value<bool> pendingCloudSync = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<String?> note = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProductUomProfilesCompanion.insert(
+            itemId: itemId,
+            tenantId: tenantId,
+            enabled: enabled,
+            categoryId: categoryId,
+            categoryCode: categoryCode,
+            categoryName: categoryName,
+            categoryDimensionFamily: categoryDimensionFamily,
+            baseUnitId: baseUnitId,
+            baseUnitCode: baseUnitCode,
+            baseUnitName: baseUnitName,
+            baseUnitAbbreviation: baseUnitAbbreviation,
+            baseDimensionCode: baseDimensionCode,
+            stockQtyBase: stockQtyBase,
+            minStockQtyBase: minStockQtyBase,
+            allowsFractionalSelling: allowsFractionalSelling,
+            minSellQty: minSellQty,
+            precision: precision,
+            profileVersion: profileVersion,
+            syncState: syncState,
+            pendingCloudSync: pendingCloudSync,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            note: note,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ProductUomProfilesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProductUomProfilesTable,
+    ProductUomProfileRow,
+    $$ProductUomProfilesTableFilterComposer,
+    $$ProductUomProfilesTableOrderingComposer,
+    $$ProductUomProfilesTableAnnotationComposer,
+    $$ProductUomProfilesTableCreateCompanionBuilder,
+    $$ProductUomProfilesTableUpdateCompanionBuilder,
+    (
+      ProductUomProfileRow,
+      BaseReferences<_$AppDatabase, $ProductUomProfilesTable,
+          ProductUomProfileRow>
+    ),
+    ProductUomProfileRow,
+    PrefetchHooks Function()>;
+typedef $$ProductSellingUnitsTableCreateCompanionBuilder
+    = ProductSellingUnitsCompanion Function({
+  Value<int> id,
+  required int itemId,
+  required String tenantId,
+  required String unitId,
+  required String unitCode,
+  required String unitName,
+  required String unitAbbreviation,
+  Value<String> dimensionCode,
+  required String conversionToBase,
+  Value<bool> allowsFractional,
+  Value<int> precision,
+  Value<String?> minSellQty,
+  Value<String?> unitPriceOverride,
+  Value<int> sortOrder,
+  Value<bool> isActive,
+  Value<int> conversionVersion,
+  required DateTime updatedAt,
+});
+typedef $$ProductSellingUnitsTableUpdateCompanionBuilder
+    = ProductSellingUnitsCompanion Function({
+  Value<int> id,
+  Value<int> itemId,
+  Value<String> tenantId,
+  Value<String> unitId,
+  Value<String> unitCode,
+  Value<String> unitName,
+  Value<String> unitAbbreviation,
+  Value<String> dimensionCode,
+  Value<String> conversionToBase,
+  Value<bool> allowsFractional,
+  Value<int> precision,
+  Value<String?> minSellQty,
+  Value<String?> unitPriceOverride,
+  Value<int> sortOrder,
+  Value<bool> isActive,
+  Value<int> conversionVersion,
+  Value<DateTime> updatedAt,
+});
+
+class $$ProductSellingUnitsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductSellingUnitsTable> {
+  $$ProductSellingUnitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get itemId => $composableBuilder(
+      column: $table.itemId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitId => $composableBuilder(
+      column: $table.unitId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitCode => $composableBuilder(
+      column: $table.unitCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitName => $composableBuilder(
+      column: $table.unitName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitAbbreviation => $composableBuilder(
+      column: $table.unitAbbreviation,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dimensionCode => $composableBuilder(
+      column: $table.dimensionCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get conversionToBase => $composableBuilder(
+      column: $table.conversionToBase,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get allowsFractional => $composableBuilder(
+      column: $table.allowsFractional,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get precision => $composableBuilder(
+      column: $table.precision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get minSellQty => $composableBuilder(
+      column: $table.minSellQty, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unitPriceOverride => $composableBuilder(
+      column: $table.unitPriceOverride,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get conversionVersion => $composableBuilder(
+      column: $table.conversionVersion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ProductSellingUnitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductSellingUnitsTable> {
+  $$ProductSellingUnitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get itemId => $composableBuilder(
+      column: $table.itemId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitId => $composableBuilder(
+      column: $table.unitId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitCode => $composableBuilder(
+      column: $table.unitCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitName => $composableBuilder(
+      column: $table.unitName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitAbbreviation => $composableBuilder(
+      column: $table.unitAbbreviation,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dimensionCode => $composableBuilder(
+      column: $table.dimensionCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get conversionToBase => $composableBuilder(
+      column: $table.conversionToBase,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get allowsFractional => $composableBuilder(
+      column: $table.allowsFractional,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get precision => $composableBuilder(
+      column: $table.precision, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get minSellQty => $composableBuilder(
+      column: $table.minSellQty, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitPriceOverride => $composableBuilder(
+      column: $table.unitPriceOverride,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get conversionVersion => $composableBuilder(
+      column: $table.conversionVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ProductSellingUnitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductSellingUnitsTable> {
+  $$ProductSellingUnitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<String> get unitCode =>
+      $composableBuilder(column: $table.unitCode, builder: (column) => column);
+
+  GeneratedColumn<String> get unitName =>
+      $composableBuilder(column: $table.unitName, builder: (column) => column);
+
+  GeneratedColumn<String> get unitAbbreviation => $composableBuilder(
+      column: $table.unitAbbreviation, builder: (column) => column);
+
+  GeneratedColumn<String> get dimensionCode => $composableBuilder(
+      column: $table.dimensionCode, builder: (column) => column);
+
+  GeneratedColumn<String> get conversionToBase => $composableBuilder(
+      column: $table.conversionToBase, builder: (column) => column);
+
+  GeneratedColumn<bool> get allowsFractional => $composableBuilder(
+      column: $table.allowsFractional, builder: (column) => column);
+
+  GeneratedColumn<int> get precision =>
+      $composableBuilder(column: $table.precision, builder: (column) => column);
+
+  GeneratedColumn<String> get minSellQty => $composableBuilder(
+      column: $table.minSellQty, builder: (column) => column);
+
+  GeneratedColumn<String> get unitPriceOverride => $composableBuilder(
+      column: $table.unitPriceOverride, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get conversionVersion => $composableBuilder(
+      column: $table.conversionVersion, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ProductSellingUnitsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProductSellingUnitsTable,
+    ProductSellingUnitRow,
+    $$ProductSellingUnitsTableFilterComposer,
+    $$ProductSellingUnitsTableOrderingComposer,
+    $$ProductSellingUnitsTableAnnotationComposer,
+    $$ProductSellingUnitsTableCreateCompanionBuilder,
+    $$ProductSellingUnitsTableUpdateCompanionBuilder,
+    (
+      ProductSellingUnitRow,
+      BaseReferences<_$AppDatabase, $ProductSellingUnitsTable,
+          ProductSellingUnitRow>
+    ),
+    ProductSellingUnitRow,
+    PrefetchHooks Function()> {
+  $$ProductSellingUnitsTableTableManager(
+      _$AppDatabase db, $ProductSellingUnitsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductSellingUnitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductSellingUnitsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductSellingUnitsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> itemId = const Value.absent(),
+            Value<String> tenantId = const Value.absent(),
+            Value<String> unitId = const Value.absent(),
+            Value<String> unitCode = const Value.absent(),
+            Value<String> unitName = const Value.absent(),
+            Value<String> unitAbbreviation = const Value.absent(),
+            Value<String> dimensionCode = const Value.absent(),
+            Value<String> conversionToBase = const Value.absent(),
+            Value<bool> allowsFractional = const Value.absent(),
+            Value<int> precision = const Value.absent(),
+            Value<String?> minSellQty = const Value.absent(),
+            Value<String?> unitPriceOverride = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<int> conversionVersion = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              ProductSellingUnitsCompanion(
+            id: id,
+            itemId: itemId,
+            tenantId: tenantId,
+            unitId: unitId,
+            unitCode: unitCode,
+            unitName: unitName,
+            unitAbbreviation: unitAbbreviation,
+            dimensionCode: dimensionCode,
+            conversionToBase: conversionToBase,
+            allowsFractional: allowsFractional,
+            precision: precision,
+            minSellQty: minSellQty,
+            unitPriceOverride: unitPriceOverride,
+            sortOrder: sortOrder,
+            isActive: isActive,
+            conversionVersion: conversionVersion,
+            updatedAt: updatedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int itemId,
+            required String tenantId,
+            required String unitId,
+            required String unitCode,
+            required String unitName,
+            required String unitAbbreviation,
+            Value<String> dimensionCode = const Value.absent(),
+            required String conversionToBase,
+            Value<bool> allowsFractional = const Value.absent(),
+            Value<int> precision = const Value.absent(),
+            Value<String?> minSellQty = const Value.absent(),
+            Value<String?> unitPriceOverride = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<int> conversionVersion = const Value.absent(),
+            required DateTime updatedAt,
+          }) =>
+              ProductSellingUnitsCompanion.insert(
+            id: id,
+            itemId: itemId,
+            tenantId: tenantId,
+            unitId: unitId,
+            unitCode: unitCode,
+            unitName: unitName,
+            unitAbbreviation: unitAbbreviation,
+            dimensionCode: dimensionCode,
+            conversionToBase: conversionToBase,
+            allowsFractional: allowsFractional,
+            precision: precision,
+            minSellQty: minSellQty,
+            unitPriceOverride: unitPriceOverride,
+            sortOrder: sortOrder,
+            isActive: isActive,
+            conversionVersion: conversionVersion,
+            updatedAt: updatedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ProductSellingUnitsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProductSellingUnitsTable,
+    ProductSellingUnitRow,
+    $$ProductSellingUnitsTableFilterComposer,
+    $$ProductSellingUnitsTableOrderingComposer,
+    $$ProductSellingUnitsTableAnnotationComposer,
+    $$ProductSellingUnitsTableCreateCompanionBuilder,
+    $$ProductSellingUnitsTableUpdateCompanionBuilder,
+    (
+      ProductSellingUnitRow,
+      BaseReferences<_$AppDatabase, $ProductSellingUnitsTable,
+          ProductSellingUnitRow>
+    ),
+    ProductSellingUnitRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -41409,4 +46651,14 @@ class $AppDatabaseManager {
       $$LessonNotesTableTableManager(_db, _db.lessonNotes);
   $$OutboxTableTableTableManager get outboxTable =>
       $$OutboxTableTableTableManager(_db, _db.outboxTable);
+  $$UomSettingsMetaTableTableManager get uomSettingsMeta =>
+      $$UomSettingsMetaTableTableManager(_db, _db.uomSettingsMeta);
+  $$UomCategoriesCacheTableTableManager get uomCategoriesCache =>
+      $$UomCategoriesCacheTableTableManager(_db, _db.uomCategoriesCache);
+  $$UomUnitsCacheTableTableManager get uomUnitsCache =>
+      $$UomUnitsCacheTableTableManager(_db, _db.uomUnitsCache);
+  $$ProductUomProfilesTableTableManager get productUomProfiles =>
+      $$ProductUomProfilesTableTableManager(_db, _db.productUomProfiles);
+  $$ProductSellingUnitsTableTableManager get productSellingUnits =>
+      $$ProductSellingUnitsTableTableManager(_db, _db.productSellingUnits);
 }

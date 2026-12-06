@@ -66,11 +66,26 @@ class InvoiceBloc extends Bloc<InvoiceEvent, InvoiceState> {
     }
   }
 
+  bool _sameSellingUnit(InvoiceItem line, AddItemToInvoice event) {
+    final a = line.sellingUnitId;
+    final b = event.sellingUnitId;
+    if ((a == null || a.isEmpty) && (b == null || b.isEmpty)) return true;
+    return a == b;
+  }
+
+  bool _sameSellingUnitLines(InvoiceItem a, InvoiceItem b) {
+    final x = a.sellingUnitId;
+    final y = b.sellingUnitId;
+    if ((x == null || x.isEmpty) && (y == null || y.isEmpty)) return true;
+    return x == y;
+  }
+
   List<InvoiceItem> _collapseDuplicateLines(List<InvoiceItem> source) {
     final out = <InvoiceItem>[];
     for (final line in source) {
       final idx = out.indexWhere((i) =>
           _sameCatalogItem(i.item, line.item) &&
+          _sameSellingUnitLines(i, line) &&
           _serviceMetaCompatible(i.serviceMeta, line.serviceMeta) &&
           _serviceMetaCompatible(line.serviceMeta, i.serviceMeta));
       if (idx < 0) {
@@ -79,6 +94,7 @@ class InvoiceBloc extends Bloc<InvoiceEvent, InvoiceState> {
       }
       final existing = out[idx];
       final newQuantity = existing.quantity + line.quantity;
+      final newEntered = (existing.enteredSellingQty ?? 0) + (line.enteredSellingQty ?? 0);
       var newServiceMeta = existing.serviceMeta ?? line.serviceMeta;
       if (newServiceMeta != null) {
         try {
@@ -88,7 +104,11 @@ class InvoiceBloc extends Bloc<InvoiceEvent, InvoiceState> {
           newServiceMeta = jsonEncode(map);
         } catch (_) {}
       }
-      out[idx] = existing.copyWith(quantity: newQuantity, serviceMeta: newServiceMeta);
+      out[idx] = existing.copyWith(
+        quantity: newQuantity,
+        serviceMeta: newServiceMeta,
+        enteredSellingQty: existing.hasUomSnapshot || line.hasUomSnapshot ? newEntered : null,
+      );
     }
     return out;
   }
@@ -98,6 +118,7 @@ class InvoiceBloc extends Bloc<InvoiceEvent, InvoiceState> {
 
     final existingIndex = updatedItems.indexWhere((i) {
       if (!_sameCatalogItem(i.item, event.item)) return false;
+      if (!_sameSellingUnit(i, event)) return false;
       return _serviceMetaCompatible(i.serviceMeta, event.serviceMeta);
     });
 
@@ -116,18 +137,40 @@ class InvoiceBloc extends Bloc<InvoiceEvent, InvoiceState> {
             newServiceMeta = jsonEncode(map);
           } catch (_) {}
         }
+        final sellDelta = event.enteredSellingQtyDelta ??
+            (event.quantity >= 0 ? 1 : -1);
+        final newEntered = (existingItem.enteredSellingQty ?? 0) + sellDelta;
         updatedItems[existingIndex] = existingItem.copyWith(
           quantity: newQuantity,
           serviceMeta: newServiceMeta,
+          unitPrice: event.unitPrice ?? existingItem.unitPrice,
+          sellingUnitId: event.sellingUnitId ?? existingItem.sellingUnitId,
+          sellingUnitAbbr: event.sellingUnitAbbr ?? existingItem.sellingUnitAbbr,
+          sellingUnitName: event.sellingUnitName ?? existingItem.sellingUnitName,
+          baseUnitAbbr: event.baseUnitAbbr ?? existingItem.baseUnitAbbr,
+          conversionToBase: event.conversionToBase ?? existingItem.conversionToBase,
+          displaySellingUnitPrice:
+              event.displaySellingUnitPrice ?? existingItem.displaySellingUnitPrice,
+          enteredSellingQty: existingItem.hasUomSnapshot || event.sellingUnitId != null
+              ? (newEntered > 0 ? newEntered : existingItem.enteredSellingQty)
+              : existingItem.enteredSellingQty,
         );
       }
     } else if (event.quantity > 0) {
       updatedItems.add(InvoiceItem(
         item: event.item,
         quantity: event.quantity,
-        unitPrice: event.item.price,
+        unitPrice: event.unitPrice ?? event.item.price,
         type: event.item.type,
         serviceMeta: event.serviceMeta,
+        sellingUnitId: event.sellingUnitId,
+        sellingUnitAbbr: event.sellingUnitAbbr,
+        sellingUnitName: event.sellingUnitName,
+        baseUnitAbbr: event.baseUnitAbbr,
+        enteredSellingQty: event.enteredSellingQtyDelta ??
+            (event.sellingUnitId != null ? 1 : null),
+        conversionToBase: event.conversionToBase,
+        displaySellingUnitPrice: event.displaySellingUnitPrice,
       ));
     }
 

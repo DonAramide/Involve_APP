@@ -27,6 +27,12 @@ import 'package:involve_app/features/invoicing/presentation/history/pages/invoic
 import 'package:involve_app/core/widgets/invify_loading_indicator.dart';
 import 'package:involve_app/core/widgets/barcode_scanner_dialog.dart';
 import 'package:involve_app/core/utils/soft_keyboard.dart';
+import 'package:get_it/get_it.dart';
+import 'package:involve_app/features/settings/domain/services/security_service.dart';
+import 'package:involve_app/features/stock/data/datasources/app_database.dart';
+import 'package:involve_app/features/stock/data/uom/product_uom_local_repository.dart';
+import 'package:involve_app/features/stock/domain/uom/product_uom_entities.dart';
+import 'package:involve_app/features/invoicing/presentation/widgets/invoice_uom_unit_sheet.dart';
 
 class CreateInvoicePage extends StatefulWidget {
   const CreateInvoicePage({super.key});
@@ -267,6 +273,10 @@ class _ItemSelectorState extends State<_ItemSelector> {
   String? _selectedServiceType; // New: For service type filtering
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  final Map<int, ProductUomProfileDraft> _uomByItemId = {};
+  String? _uomTenantId;
+  String? _uomFingerprint;
+  bool _uomLoadInFlight = false;
 
   @override
   void initState() {
@@ -293,6 +303,94 @@ class _ItemSelectorState extends State<_ItemSelector> {
     super.dispose();
   }
 
+  Future<void> _ensureUomProfiles(List<Item> items) async {
+    final productIds = items
+        .where((i) => i.type != 'service' && i.id != null)
+        .map((i) => i.id!)
+        .toList()
+      ..sort();
+    final fingerprint = productIds.join(',');
+    if (fingerprint.isEmpty) return;
+    if (_uomLoadInFlight) return;
+    if (fingerprint == _uomFingerprint && _uomTenantId != null) return;
+
+    _uomLoadInFlight = true;
+    try {
+      final tenantId = await SecurityService().getTenantId();
+      if (!mounted) return;
+      final sl = GetIt.instance;
+      final db = sl.isRegistered<AppDatabase>() ? sl<AppDatabase>() : AppDatabase();
+      final repo = ProductUomLocalRepository(db);
+      final next = <int, ProductUomProfileDraft>{};
+      for (final id in productIds) {
+        final profile = await repo.getProfile(tenantId: tenantId, itemId: id);
+        if (profile != null && profile.enabled) {
+          next[id] = profile;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _uomTenantId = tenantId;
+        _uomFingerprint = fingerprint;
+        _uomByItemId
+          ..clear()
+          ..addAll(next);
+      });
+    } catch (_) {
+      // UOM labels are additive; invoice still works without profiles.
+    } finally {
+      _uomLoadInFlight = false;
+    }
+  }
+
+  Future<void> _showVisibleMessage(String message) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+        ],
+      ),
+    );
+  }
+
+  void _addUomPick(Item item, InvoiceUomPickResult pick) {
+    context.read<InvoiceBloc>().add(AddItemToInvoice(
+          item,
+          pick.baseQty,
+          unitPrice: pick.pricePerBase,
+          sellingUnitId: pick.sellingUnitId,
+          sellingUnitAbbr: pick.sellingUnitAbbr,
+          sellingUnitName: pick.sellingUnitName,
+          baseUnitAbbr: pick.baseUnitAbbr,
+          enteredSellingQtyDelta: pick.enteredSellingQty,
+          conversionToBase: pick.conversionToBase,
+          displaySellingUnitPrice: pick.displaySellingUnitPrice,
+        ));
+    _clearBarcodeSearch();
+  }
+
+  Future<void> _openUomPicker(Item item, AppSettings? settings) async {
+    final profile = item.id == null ? null : _uomByItemId[item.id!];
+    if (profile == null || !profile.enabled) {
+      await _showVisibleMessage(
+        'No Units of Measurement configured for this product. '
+        'Enable UOM on the product, or tap to add in base units.',
+      );
+      return;
+    }
+    final pick = await showInvoiceUomUnitSheet(
+      context: context,
+      item: item,
+      profile: profile,
+      currency: settings?.currency ?? '₦',
+    );
+    if (pick == null || !mounted) return;
+    _addUomPick(item, pick);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -305,6 +403,11 @@ class _ItemSelectorState extends State<_ItemSelector> {
         return BlocBuilder<StockBloc, StockState>(
           builder: (context, state) {
             if (state is StockLoaded) {
+              // Warm UOM profile cache for product cards (async; labels appear when ready).
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                _ensureUomProfiles(state.items);
+              });
+
               // Filter Items Logic
               List<Item> filteredItems = state.items;
 
@@ -422,17 +525,44 @@ class _ItemSelectorState extends State<_ItemSelector> {
                           final item = filteredItems[index];
                           return BlocBuilder<InvoiceBloc, InvoiceState>(
                             builder: (context, invState) {
-                              final cartItem = invState.items.where((i) => i.item.id == item.id).firstOrNull;
-                              final quantity = cartItem?.quantity ?? 0;
+                              final lines = invState.items.where((i) => i.item.id == item.id).toList();
+                              final quantity = lines.fold<int>(0, (a, b) => a + b.quantity);
+                              final cartItem = lines.isEmpty ? null : lines.first;
+                              final uom = item.id == null ? null : _uomByItemId[item.id!];
+                              final badgeSellingQty = lines
+                                  .where((l) => l.hasUomSnapshot)
+                                  .fold<int>(0, (a, b) => a + (b.enteredSellingQty ?? 0));
 
                                 return _POSItemCard(
                                   item: item,
                                   quantity: quantity,
+                                  badgeLabel: badgeSellingQty > 0
+                                      ? 'x$badgeSellingQty'
+                                      : (quantity > 0 ? 'x$quantity' : null),
+                                  uomProfile: uom,
                                   onAdd: () => _handleItemAdd(context, item, settings),
+                                  onLongPress: () => _openUomPicker(item, settings),
                                   onRemove: quantity > 0
-                                      ? () => context.read<InvoiceBloc>().add(
-                                            AddItemToInvoice(item, -1, serviceMeta: cartItem?.serviceMeta),
-                                          )
+                                      ? () {
+                                          final line = lines.last;
+                                          final step = line.hasUomSnapshot ? line.baseUnitsPerSelling : 1;
+                                          final sellStep = line.hasUomSnapshot ? 1 : null;
+                                          context.read<InvoiceBloc>().add(
+                                                AddItemToInvoice(
+                                                  item,
+                                                  -step,
+                                                  serviceMeta: line.serviceMeta,
+                                                  sellingUnitId: line.sellingUnitId,
+                                                  sellingUnitAbbr: line.sellingUnitAbbr,
+                                                  sellingUnitName: line.sellingUnitName,
+                                                  baseUnitAbbr: line.baseUnitAbbr,
+                                                  conversionToBase: line.conversionToBase,
+                                                  displaySellingUnitPrice: line.displaySellingUnitPrice,
+                                                  unitPrice: line.unitPrice,
+                                                  enteredSellingQtyDelta: sellStep == null ? null : -sellStep,
+                                                ),
+                                              );
+                                        }
                                       : null,
                                   settings: settings,
                                 );
@@ -555,11 +685,29 @@ class _ItemSelectorState extends State<_ItemSelector> {
         _clearBarcodeSearch();
       }
     } else {
+      final uom = item.id == null ? null : _uomByItemId[item.id!];
       if (settings?.confirmPriceOnSelection == true) {
         final added = await _showPriceConfirmation(context, item, settings?.currency ?? '₦');
         if (added) {
           _clearBarcodeSearch();
         }
+      } else if (uom != null && uom.enabled) {
+        // Fast tap: add 1 base unit with UOM snapshot for labels.
+        final baseId = uom.baseUnitId ?? 'base';
+        final baseAbbr = uom.baseUnitAbbreviation ?? 'base';
+        context.read<InvoiceBloc>().add(AddItemToInvoice(
+              item,
+              1,
+              unitPrice: item.price,
+              sellingUnitId: baseId,
+              sellingUnitAbbr: baseAbbr,
+              sellingUnitName: uom.baseUnitName ?? 'Base unit',
+              baseUnitAbbr: baseAbbr,
+              enteredSellingQtyDelta: 1,
+              conversionToBase: '1',
+              displaySellingUnitPrice: item.price,
+            ));
+        _clearBarcodeSearch();
       } else {
         context.read<InvoiceBloc>().add(AddItemToInvoice(item, 1));
         _clearBarcodeSearch();
@@ -616,7 +764,10 @@ class _ItemSelectorState extends State<_ItemSelector> {
 class _POSItemCard extends StatelessWidget {
   final Item item;
   final int quantity;
+  final String? badgeLabel;
+  final ProductUomProfileDraft? uomProfile;
   final VoidCallback onAdd;
+  final VoidCallback? onLongPress;
   final VoidCallback? onRemove;
   final AppSettings? settings;
 
@@ -624,6 +775,9 @@ class _POSItemCard extends StatelessWidget {
     required this.item,
     required this.quantity,
     required this.onAdd,
+    this.badgeLabel,
+    this.uomProfile,
+    this.onLongPress,
     this.onRemove,
     this.settings,
   });
@@ -633,6 +787,8 @@ class _POSItemCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final currency = settings?.currency ?? '₦';
+    final uomEnabled = uomProfile != null && uomProfile!.enabled;
+    final baseAbbr = uomProfile?.baseUnitAbbreviation;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -660,6 +816,7 @@ class _POSItemCard extends StatelessWidget {
           children: [
             InkWell(
               onTap: onAdd,
+              onLongPress: onLongPress,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -694,15 +851,14 @@ class _POSItemCard extends StatelessWidget {
                           Text(
                             item.name.toUpperCase(),
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            CurrencyFormatter.formatWithSymbol(
-                              item.price,
-                              symbol: currency,
-                            ),
+                            uomEnabled && baseAbbr != null && baseAbbr.isNotEmpty
+                                ? '${CurrencyFormatter.formatWithSymbol(item.price, symbol: currency)} / $baseAbbr'
+                                : CurrencyFormatter.formatWithSymbol(item.price, symbol: currency),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600,
@@ -712,7 +868,9 @@ class _POSItemCard extends StatelessWidget {
                           if (item.type != 'service') ...[
                             const SizedBox(height: 2),
                             Text(
-                              'Rem: ${item.stockQty}',
+                              uomEnabled && baseAbbr != null && baseAbbr.isNotEmpty
+                                  ? 'Rem: ${item.stockQty} $baseAbbr'
+                                  : 'Rem: ${item.stockQty}',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -720,6 +878,11 @@ class _POSItemCard extends StatelessWidget {
                               ),
                             ),
                           ],
+                          if (uomEnabled)
+                            Text(
+                              'Hold for units',
+                              style: TextStyle(fontSize: 9, color: Colors.grey[500]),
+                            ),
                         ],
                       ),
                     ),
@@ -728,7 +891,7 @@ class _POSItemCard extends StatelessWidget {
               ),
             ),
             // Quantity Badge
-            if (quantity > 0)
+            if (quantity > 0 && badgeLabel != null)
               Positioned(
                 top: 8,
                 right: 8,
@@ -742,7 +905,7 @@ class _POSItemCard extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    'x$quantity',
+                    badgeLabel!,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
@@ -842,7 +1005,7 @@ class _CartSummary extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = state.items[index];
                     return Dismissible(
-                      key: ValueKey('${item.item.id}-${item.item.name}-$index-${item.serviceMeta}'),
+                      key: ValueKey('${item.item.id}-${item.sellingUnitId}-$index-${item.serviceMeta}'),
                       direction: DismissDirection.endToStart,
                       background: Container(
                         alignment: Alignment.centerRight,
@@ -866,11 +1029,21 @@ class _CartSummary extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    item.item.name, 
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.item.name,
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      if (item.uomCartSubtitle != null)
+                                        Text(
+                                          item.uomCartSubtitle!,
+                                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                        ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -878,7 +1051,9 @@ class _CartSummary extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      CurrencyFormatter.formatWithSymbol(item.unitPrice, symbol: settings?.currency ?? '₦'),
+                                      item.hasUomSnapshot && item.displaySellingUnitPrice != null
+                                          ? '${CurrencyFormatter.formatWithSymbol(item.displaySellingUnitPrice!, symbol: settings?.currency ?? '₦')} / ${item.sellingUnitAbbr ?? 'unit'}'
+                                          : CurrencyFormatter.formatWithSymbol(item.unitPrice, symbol: settings?.currency ?? '₦'),
                                       style: TextStyle(color: Colors.grey[600], fontSize: 13),
                                     ),
                                     if (settings?.customReceiptPricingEnabled == true)
@@ -941,15 +1116,17 @@ class _CartSummary extends StatelessWidget {
                                         icon: Icons.remove,
                                         color: Colors.red[700]!,
                                         onTap: () => context.read<InvoiceBloc>().add(
-                                          AddItemToInvoice(item.item, -1, serviceMeta: item.serviceMeta),
+                                          _uomAwareQtyDelta(item, -1),
                                         ),
                                       ),
                                       GestureDetector(
                                         onLongPress: () => _showQuantityDialog(context, item),
                                         child: SizedBox(
-                                          width: 32,
+                                          width: 40,
                                           child: Text(
-                                            '${item.quantity}',
+                                            item.hasUomSnapshot
+                                                ? '${item.enteredSellingQty ?? item.quantity}'
+                                                : '${item.quantity}',
                                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                             textAlign: TextAlign.center,
                                           ),
@@ -959,7 +1136,7 @@ class _CartSummary extends StatelessWidget {
                                         icon: Icons.add,
                                         color: Colors.green[700]!,
                                         onTap: () => context.read<InvoiceBloc>().add(
-                                          AddItemToInvoice(item.item, 1, serviceMeta: item.serviceMeta),
+                                          _uomAwareQtyDelta(item, 1),
                                         ),
                                       ),
                                     ],
@@ -2138,9 +2315,30 @@ void _showStudentPicker(BuildContext context) {
 );
 }
 
+AddItemToInvoice _uomAwareQtyDelta(InvoiceItem item, int sellingDelta) {
+  final step = item.hasUomSnapshot ? item.baseUnitsPerSelling : 1;
+  return AddItemToInvoice(
+    item.item,
+    sellingDelta * step,
+    serviceMeta: item.serviceMeta,
+    unitPrice: item.unitPrice,
+    sellingUnitId: item.sellingUnitId,
+    sellingUnitAbbr: item.sellingUnitAbbr,
+    sellingUnitName: item.sellingUnitName,
+    baseUnitAbbr: item.baseUnitAbbr,
+    conversionToBase: item.conversionToBase,
+    displaySellingUnitPrice: item.displaySellingUnitPrice,
+    enteredSellingQtyDelta: item.hasUomSnapshot ? sellingDelta : null,
+  );
+}
+
 void _showQuantityDialog(BuildContext context, InvoiceItem item) {
-  final controller = TextEditingController(text: item.quantity.toString());
+  final isUom = item.hasUomSnapshot;
+  final controller = TextEditingController(
+    text: (isUom ? (item.enteredSellingQty ?? 1) : item.quantity).toString(),
+  );
   final invoiceBloc = context.read<InvoiceBloc>();
+  final unitLabel = isUom ? (item.sellingUnitAbbr ?? 'unit') : 'qty';
 
   showDialog(
     context: context,
@@ -2150,9 +2348,12 @@ void _showQuantityDialog(BuildContext context, InvoiceItem item) {
         controller: controller,
         keyboardType: TextInputType.number,
         autofocus: true,
-        decoration: const InputDecoration(
-          labelText: 'Quantity',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: 'Quantity ($unitLabel)',
+          border: const OutlineInputBorder(),
+          helperText: isUom
+              ? 'Selling units. Stock uses ${item.baseUnitAbbr ?? 'base'} (= ×${item.conversionToBase ?? '1'}).'
+              : null,
         ),
       ),
       actions: [
@@ -2161,9 +2362,16 @@ void _showQuantityDialog(BuildContext context, InvoiceItem item) {
           onPressed: () {
             final newQty = int.tryParse(controller.text);
             if (newQty != null && newQty > 0) {
-              // To set exact quantity, we calculate the difference
-              final diff = newQty - item.quantity;
-              invoiceBloc.add(AddItemToInvoice(item.item, diff, serviceMeta: item.serviceMeta));
+              if (isUom) {
+                final currentSell = item.enteredSellingQty ?? 1;
+                final diffSell = newQty - currentSell;
+                if (diffSell != 0) {
+                  invoiceBloc.add(_uomAwareQtyDelta(item, diffSell));
+                }
+              } else {
+                final diff = newQty - item.quantity;
+                invoiceBloc.add(AddItemToInvoice(item.item, diff, serviceMeta: item.serviceMeta));
+              }
             } else if (newQty == 0) {
               invoiceBloc.add(RemoveItemFromInvoice(item.item));
             }

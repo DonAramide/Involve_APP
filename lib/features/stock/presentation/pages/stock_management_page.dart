@@ -6,6 +6,7 @@ import 'package:involve_app/features/stock/presentation/bloc/stock_state.dart';
 import 'package:involve_app/features/stock/domain/entities/item.dart';
 import 'package:involve_app/features/stock/presentation/widgets/item_form_dialog.dart';
 import 'package:involve_app/features/stock/presentation/pages/manage_categories_page.dart';
+import 'package:involve_app/features/stock/presentation/uom/units_of_measurement_page.dart';
 import 'package:involve_app/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:involve_app/features/settings/presentation/bloc/settings_state.dart';
 import 'package:involve_app/features/settings/domain/entities/settings.dart';
@@ -126,6 +127,20 @@ class _StockManagementPageState extends State<StockManagementPage> {
                 () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const ManageCategoriesPage()),
+                ),
+              ),
+            ),
+          ),
+          _buildActionButton(
+            icon: Icons.straighten,
+            label: 'Units',
+            tooltip: 'Units of Measurement',
+            onPressed: () => _verifyAndExecute(
+              context,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const UnitsOfMeasurementPage(systemPasswordVerified: true),
                 ),
               ),
             ),

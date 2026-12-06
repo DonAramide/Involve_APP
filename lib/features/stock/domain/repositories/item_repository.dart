@@ -3,7 +3,8 @@ import '../entities/expense.dart';
 
 abstract class ItemRepository {
   Future<List<Item>> getAllItems({String? businessMode});
-  Future<void> addItem(Item item);
+  /// Inserts the item and returns the local row id.
+  Future<int> addItem(Item item);
   Future<void> updateItem(Item item);
   Future<void> deleteItem(int id);
   Future<void> increaseStock(

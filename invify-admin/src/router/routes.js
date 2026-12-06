@@ -553,6 +553,7 @@ const routes = [
       // Inventory Domain
       { path: 'products', component: () => import('src/pages/inventory/ProductsPage.vue'), meta: { title: 'Products', requiresAuth: true, permission: 'tenant.inventory.view' } },
       { path: 'categories', component: () => import('src/pages/inventory/CategoriesPage.vue'), meta: { title: 'Categories', requiresAuth: true, permission: 'tenant.inventory.view' } },
+      { path: 'settings/units-of-measurement', component: () => import('src/pages/inventory/UnitsOfMeasurementPage.vue'), meta: { title: 'Units of Measurement', requiresAuth: true, permission: 'tenant.inventory.view', keywords: ['uom', 'units', 'measurement', 'inventory settings'] } },
       { path: 'stock', component: () => import('src/pages/inventory/StockPage.vue'), meta: { title: 'Stock & Adjustments', requiresAuth: true, permission: 'tenant.inventory.view' } },
       { path: 'suppliers', component: () => import('src/pages/inventory/SuppliersPage.vue'), meta: { title: 'Suppliers', requiresAuth: true, permission: 'tenant.inventory.view' } },
 

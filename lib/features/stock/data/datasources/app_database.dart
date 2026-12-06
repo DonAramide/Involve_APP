@@ -8,6 +8,8 @@ import 'package:involve_app/features/invoicing/data/models/invoice_table.dart';
 import 'package:involve_app/features/settings/data/models/settings_table.dart';
 import 'package:involve_app/features/stock/data/models/item_table.dart';
 import 'package:involve_app/features/stock/data/models/category_table.dart';
+import 'package:involve_app/features/stock/data/models/uom_cache_tables.dart';
+import 'package:involve_app/features/stock/data/models/product_uom_tables.dart';
 import 'package:involve_app/core/sync/data/models/sync_meta_table.dart';
 import 'package:involve_app/core/license/license_history_table.dart';
 
@@ -61,14 +63,19 @@ part 'app_database.g.dart';
   ServiceDescriptionFormatFields,
   CurriculumMap,
   LessonNotes,
-  OutboxTable
+  OutboxTable,
+  UomSettingsMeta,
+  UomCategoriesCache,
+  UomUnitsCache,
+  ProductUomProfiles,
+  ProductSellingUnits,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(connection.connect());
   AppDatabase.forTesting(QueryExecutor e) : super(e);
 
   @override
-  int get schemaVersion => 100;
+  int get schemaVersion => 102;
 
   @override
   MigrationStrategy get migration {
@@ -501,6 +508,17 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 100) {
           await _safeAddColumn(m, students, students.notes);
+        }
+        if (from < 101) {
+          // UOM Phase F1: tenant-scoped catalog cache (additive only; no stock_qty changes)
+          await _safeCreateTable(m, uomSettingsMeta);
+          await _safeCreateTable(m, uomCategoriesCache);
+          await _safeCreateTable(m, uomUnitsCache);
+        }
+        if (from < 102) {
+          // UOM Phase F2: local product profiles (TEXT decimals; stock_qty INTEGER untouched)
+          await _safeCreateTable(m, productUomProfiles);
+          await _safeCreateTable(m, productSellingUnits);
         }
       },
       beforeOpen: (details) async {

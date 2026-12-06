@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import '../../domain/entities/item.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/expense.dart';
+import '../../domain/uom/product_uom_entities.dart';
 
 // Events
 abstract class StockEvent extends Equatable {
@@ -18,16 +19,19 @@ class LoadItems extends StockEvent {
 
 class AddStockItem extends StockEvent {
   final Item item;
-  AddStockItem(this.item);
+  /// Optional local UOM profile (F2). Cloud sync requires Phase B.
+  final ProductUomProfileDraft? uomProfile;
+  AddStockItem(this.item, {this.uomProfile});
   @override
-  List<Object?> get props => [item];
+  List<Object?> get props => [item, uomProfile];
 }
 
 class UpdateStockItem extends StockEvent {
   final Item item;
-  UpdateStockItem(this.item);
+  final ProductUomProfileDraft? uomProfile;
+  UpdateStockItem(this.item, {this.uomProfile});
   @override
-  List<Object?> get props => [item];
+  List<Object?> get props => [item, uomProfile];
 }
 
 class DeleteStockItem extends StockEvent {

@@ -1,8 +1,17 @@
 import { Router } from 'express';
 import { InventoryController } from '../controllers/inventory.controller';
+import { UomController } from '../controllers/uom.controller';
 import { requireCatalogPermission } from '../catalog/catalog-rbac.middleware';
 
 const router = Router();
+
+// Units of Measurement (Phase A — catalog + tenant settings only; no stock mutation)
+router.get('/uom/settings', requireCatalogPermission('catalog.view'), UomController.getSettings);
+router.post('/uom/categories/enable-all', requireCatalogPermission('catalog.uom.manage'), UomController.setAllCategories);
+router.patch('/uom/categories/:categoryId', requireCatalogPermission('catalog.uom.manage'), UomController.setCategory);
+router.patch('/uom/units/:unitId', requireCatalogPermission('catalog.uom.manage'), UomController.patchUnit);
+router.post('/uom/units/custom', requireCatalogPermission('catalog.uom.manage'), UomController.createCustomUnit);
+router.post('/uom/units/:unitId/deactivate', requireCatalogPermission('catalog.uom.manage'), UomController.deactivateCustomUnit);
 
 // Products / Items
 router.get('/products', requireCatalogPermission('catalog.view'), InventoryController.searchItems);

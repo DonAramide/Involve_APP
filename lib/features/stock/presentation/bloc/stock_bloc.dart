@@ -1,12 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'stock_state.dart';
 import '../../domain/usecases/stock_usecases.dart';
+import '../../domain/uom/product_uom_repository.dart';
 
 class StockBloc extends Bloc<StockEvent, StockState> {
   final GetItems getItems;
   final AddItem addItem;
   final UpdateItem updateItem;
   final DeleteItem deleteItem;
+  final ProductUomRepository? productUomRepository;
   
   // Category Use Cases
   final GetCategories getCategories;
@@ -37,6 +39,7 @@ class StockBloc extends Bloc<StockEvent, StockState> {
     required this.addExpenseUC,
     required this.getExpensesUC,
     required this.getTotalExpensesUC,
+    this.productUomRepository,
   }) : super(StockInitial()) {
     on<LoadItems>(_onLoadItems);
     on<AddStockItem>(_onAddStockItem);
@@ -77,7 +80,11 @@ class StockBloc extends Bloc<StockEvent, StockState> {
   Future<void> _onAddStockItem(AddStockItem event, Emitter<StockState> emit) async {
     emit(StockLoading(items: state.items, categories: state.categories, businessMode: state.businessMode));
     try {
-      await addItem(event.item);
+      final itemId = await addItem(event.item);
+      final profile = event.uomProfile;
+      if (profile != null && profile.enabled && productUomRepository != null) {
+        await productUomRepository!.saveProfile(profile.copyWith(itemId: itemId));
+      }
       emit(StockLoaded(state.items, categories: state.categories, businessMode: state.businessMode, status: StockStatus.success));
       add(LoadItems(businessMode: state.businessMode));
     } catch (e) {
@@ -89,6 +96,15 @@ class StockBloc extends Bloc<StockEvent, StockState> {
     emit(StockLoading(items: state.items, categories: state.categories, businessMode: state.businessMode));
     try {
       await updateItem(event.item);
+      final profile = event.uomProfile;
+      final repo = productUomRepository;
+      if (repo != null && event.item.id != null) {
+        if (profile != null && profile.enabled) {
+          await repo.saveProfile(profile.copyWith(itemId: event.item.id));
+        } else if (profile != null && !profile.enabled) {
+          await repo.deleteProfile(tenantId: profile.tenantId, itemId: event.item.id!);
+        }
+      }
       emit(StockLoaded(state.items, categories: state.categories, businessMode: state.businessMode, status: StockStatus.success));
       add(LoadItems(businessMode: state.businessMode));
     } catch (e) {

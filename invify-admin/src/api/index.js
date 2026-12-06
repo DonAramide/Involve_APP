@@ -392,6 +392,12 @@ export const inventoryApi = {
   addStock: (id, data) => api.post(`/api/inventory/stock/${id}/add`, data),
   getCategories: () => api.get('/api/inventory/categories'),
   getSuppliers: () => api.get('/api/inventory/suppliers'),
+  getUomSettings: () => api.get('/api/inventory/uom/settings'),
+  setUomCategory: (categoryId, data) => api.patch(`/api/inventory/uom/categories/${categoryId}`, data),
+  setUomCategoriesEnabled: (data) => api.post('/api/inventory/uom/categories/enable-all', data),
+  patchUomUnit: (unitId, data) => api.patch(`/api/inventory/uom/units/${unitId}`, data),
+  createUomCustomUnit: (data) => api.post('/api/inventory/uom/units/custom', data),
+  deactivateUomCustomUnit: (unitId) => api.post(`/api/inventory/uom/units/${unitId}/deactivate`),
 };
 
 export const attendanceApi = {
@@ -478,6 +484,12 @@ export const posApi = {
   // Kimono terminal key refresh (super_admin only)
   refreshKimonoParams: (terminalId) =>
     api.post('/api/admin/pos/kimono-params/refresh', { terminalId }),
+
+  // Intellifin (PREP / CALLHOME). Test actions are super_admin only; pin_key is never returned.
+  getIntellifinStatus: () => api.get('/api/admin/pos/intellifin/status'),
+  intellifinTestPrep: (data) => api.post('/api/admin/pos/intellifin/prep', data),
+  intellifinTestCallhome: (data) => api.post('/api/admin/pos/intellifin/callhome', data),
+  intellifinRunCallhome: () => api.post('/api/admin/pos/intellifin/callhome/run'),
 
   // Observability & Simulation
   getObservabilityMetrics: () => api.get('/api/admin/pos/observability'),
